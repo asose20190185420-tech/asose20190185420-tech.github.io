@@ -301,6 +301,7 @@ const COMMANDS = {
   cat: () => MINI_CAT,
   meow: () => MINI_CAT,
   pspsps: () => MINI_CAT,
+  goog: () => "  /\\_/\\\n ( O_O )  goog\n  > ^ <",
   fish: () => FISH_TRUCK,
   tuna: () => FISH_TRUCK,
   truck: () => FISH_TRUCK,
