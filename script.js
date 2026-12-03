@@ -7,14 +7,20 @@ let themeIndex = 0;
 
 const WORKER_URL = (window.VAULT_CONFIG?.workerUrl || "").replace(/\/+$/, "");
 
+const LIGHT_THEMES = new Set(["light", "latte", "paper"]);
 const body = document.body;
+const rootEl = document.documentElement;
 const themeToggle = document.getElementById("theme-toggle");
 const themeLabel = document.getElementById("theme-label");
 const themeSelect = document.getElementById("theme-select");
+const themeModeBtn = document.getElementById("theme-mode-btn");
 const cliForm = document.getElementById("cli-form");
 const cliInput = document.getElementById("cli-input");
 const cliOutput = document.getElementById("cli-output");
 const yearEl = document.getElementById("year");
+
+let lastDarkTheme = "green";
+let lastLightTheme = "light";
 
 if (yearEl) {
   yearEl.textContent = new Date().getFullYear();
@@ -24,7 +30,16 @@ function setTheme(name) {
   const idx = THEMES.indexOf(name);
   if (idx === -1) return false;
   themeIndex = idx;
+  rootEl.dataset.theme = name;
   body.dataset.theme = name;
+
+  const isLight = LIGHT_THEMES.has(name);
+  if (isLight) {
+    lastLightTheme = name;
+  } else {
+    lastDarkTheme = name;
+  }
+
   if (themeToggle) {
     themeToggle.textContent = `theme: ${name}`;
   }
@@ -33,6 +48,10 @@ function setTheme(name) {
   }
   if (themeSelect) {
     themeSelect.value = name;
+  }
+  if (themeModeBtn) {
+    themeModeBtn.textContent = isLight ? "☾" : "☀";
+    themeModeBtn.title = isLight ? "Switch to dark theme" : "Switch to light theme";
   }
   try {
     localStorage.setItem(THEME_STORAGE_KEY, name);
@@ -44,7 +63,11 @@ function setTheme(name) {
 
 try {
   const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-  if (savedTheme) setTheme(savedTheme);
+  if (savedTheme) {
+    setTheme(savedTheme);
+  } else if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
+    setTheme("light");
+  }
 } catch {
   // Ignore storage errors.
 }
@@ -59,6 +82,25 @@ if (themeToggle) {
 if (themeSelect) {
   themeSelect.addEventListener("change", () => {
     setTheme(themeSelect.value);
+  });
+}
+
+if (themeModeBtn) {
+  themeModeBtn.addEventListener("click", () => {
+    const current = rootEl.dataset.theme || "green";
+    setTheme(LIGHT_THEMES.has(current) ? lastDarkTheme : lastLightTheme);
+  });
+}
+
+if (cliInput) {
+  document.addEventListener("keydown", (event) => {
+    const tag = document.activeElement?.tagName;
+    if (event.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+      event.preventDefault();
+      cliInput.focus();
+    } else if (event.key === "Escape" && document.activeElement === cliInput) {
+      cliInput.blur();
+    }
   });
 }
 
