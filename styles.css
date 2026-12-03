@@ -1248,6 +1248,102 @@ body.os-mode {
   border-color: var(--accent);
 }
 
+.os-window.is-snapped-left {
+  left: 8px !important;
+  top: 8px !important;
+  width: calc(50vw - 12px) !important;
+  height: calc(100dvh - 64px) !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+}
+
+.os-window.is-snapped-right {
+  left: calc(50vw + 4px) !important;
+  top: 8px !important;
+  width: calc(50vw - 12px) !important;
+  height: calc(100dvh - 64px) !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+}
+
+.os-snap-preview {
+  position: fixed;
+  z-index: 35;
+  pointer-events: none;
+  border: 2px dashed var(--accent);
+  background: var(--accent-dim);
+  border-radius: 8px;
+  display: none;
+}
+
+.os-snap-preview.is-visible {
+  display: block;
+}
+
+/* Start Menu */
+.os-start-menu {
+  position: fixed;
+  left: 12px;
+  bottom: 56px;
+  z-index: 45;
+  width: min(260px, calc(100vw - 24px));
+  background: var(--surface-bar);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px var(--shadow);
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.os-start-menu.is-open {
+  display: flex;
+}
+
+.start-section-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 4px 8px 2px;
+}
+
+.start-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.start-item:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.start-item-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.start-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
 /* Taskbar */
 .os-taskbar {
   position: fixed;
@@ -1288,13 +1384,16 @@ body.os-mode {
   background: var(--accent-dim);
   border: 1px solid var(--accent);
   color: var(--accent);
+  font-family: inherit;
   font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .taskbar-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1309,6 +1408,18 @@ body.os-mode {
   cursor: pointer;
   flex-shrink: 0;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.taskbar-btn.is-open::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .taskbar-btn:hover,
@@ -1392,7 +1503,56 @@ body.os-mode {
   border-color: var(--accent);
 }
 
-/* Calculator */
+/* Calculator (Windows Calculator inspired) */
+.os-window-calc {
+  width: min(94vw, 370px);
+}
+
+.os-window-calc.is-scientific {
+  width: min(94vw, 440px);
+}
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calc-mode-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.calc-mem-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calc-mem-btn {
+  padding: 4px 2px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc-mem-btn:hover:not(:disabled) {
+  border-color: var(--border);
+  background: var(--btn-bg);
+  color: var(--accent);
+}
+
+.calc-mem-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .calc-display {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -1405,7 +1565,7 @@ body.os-mode {
 }
 
 .calc-expr {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
   min-height: 16px;
   overflow: hidden;
@@ -1413,7 +1573,7 @@ body.os-mode {
 }
 
 .calc-val {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--accent);
   overflow: hidden;
@@ -1423,17 +1583,21 @@ body.os-mode {
 .calc-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  gap: 6px;
+}
+
+.calc-grid.is-sci {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .calc-btn {
-  padding: 10px 6px;
+  padding: 9px 4px;
   border-radius: 5px;
   border: 1px solid var(--border);
   background: var(--btn-bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
@@ -1449,14 +1613,59 @@ body.os-mode {
   color: var(--accent);
 }
 
+.calc-btn.is-fn {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
 .calc-btn.is-eq {
   background: var(--accent-dim);
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.calc-btn.is-wide {
-  grid-column: span 2;
+.calc-history {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  background: var(--panel);
+}
+
+.calc-history.is-open {
+  display: flex;
+}
+
+.calc-hist-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.calc-hist-item:hover {
+  background: var(--accent-dim);
+}
+
+.calc-hist-expr {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.calc-hist-res {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 /* Cat Gallery & Image Viewer */

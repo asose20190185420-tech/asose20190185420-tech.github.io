@@ -5,6 +5,9 @@
 
   const windows = Array.from(document.querySelectorAll(".os-window"));
   const taskbarBtns = Array.from(document.querySelectorAll("[data-taskbar-app]"));
+  const snapPreview = document.getElementById("os-snap-preview");
+  const startBtn = document.getElementById("os-start-btn");
+  const startMenu = document.getElementById("os-start-menu");
   let zTop = 10;
 
   function syncTaskbar() {
@@ -15,9 +18,22 @@
       const hidden = win.classList.contains("is-hidden");
       const minimized = win.classList.contains("is-minimized");
       const focused = win.classList.contains("is-focused") && !hidden && !minimized;
+      btn.classList.toggle("is-open", !hidden);
       btn.classList.toggle("is-active", focused);
       btn.classList.toggle("is-minimized", minimized && !hidden);
     });
+  }
+
+  function focusTopVisible() {
+    const visible = windows
+      .filter((w) => !w.classList.contains("is-hidden") && !w.classList.contains("is-minimized"))
+      .sort((a, b) => Number(b.style.zIndex || 0) - Number(a.style.zIndex || 0));
+    if (visible.length) {
+      focusWindow(visible[0]);
+    } else {
+      windows.forEach((w) => w.classList.remove("is-focused"));
+      syncTaskbar();
+    }
   }
 
   function focusWindow(win) {
@@ -29,6 +45,10 @@
     syncTaskbar();
   }
 
+  function clearSnap(win) {
+    win.classList.remove("is-maximized", "is-snapped-left", "is-snapped-right");
+  }
+
   function openApp(appName) {
     const win = document.querySelector(`.os-window[data-app="${appName}"]`);
     if (!win) return false;
@@ -38,6 +58,23 @@
   }
 
   window.openOsApp = openApp;
+
+  function showSnapPreview(zone) {
+    if (!snapPreview) return;
+    if (!zone) {
+      snapPreview.classList.remove("is-visible");
+      return;
+    }
+    const h = window.innerHeight - 64;
+    if (zone === "top") {
+      Object.assign(snapPreview.style, { left: "8px", top: "8px", width: `${window.innerWidth - 16}px`, height: `${h}px` });
+    } else if (zone === "left") {
+      Object.assign(snapPreview.style, { left: "8px", top: "8px", width: `${Math.round(window.innerWidth / 2 - 12)}px`, height: `${h}px` });
+    } else if (zone === "right") {
+      Object.assign(snapPreview.style, { left: `${Math.round(window.innerWidth / 2 + 4)}px`, top: "8px", width: `${Math.round(window.innerWidth / 2 - 12)}px`, height: `${h}px` });
+    }
+    snapPreview.classList.add("is-visible");
+  }
 
   // Initialize centered positions for secondary windows with slight cascade
   const offsets = { home: [0, 0], projects: [24, 18], notepad: [-28, 22], calc: [44, -18], cats: [16, -12] };
@@ -56,7 +93,7 @@
     if (bar) {
       bar.addEventListener("dblclick", (e) => {
         if (e.target.closest("button, select, input, a")) return;
-        win.classList.remove("is-minimized");
+        win.classList.remove("is-minimized", "is-snapped-left", "is-snapped-right");
         win.classList.toggle("is-maximized");
         focusWindow(win);
       });
@@ -64,24 +101,50 @@
       bar.addEventListener("pointerdown", (e) => {
         if (window.innerWidth <= 680 || e.button !== 0) return;
         if (e.target.closest("button, select, option, input, a")) return;
-        if (win.classList.contains("is-maximized")) return;
+
+        // Unsnap/unmaximize on drag start
+        if (win.classList.contains("is-maximized") || win.classList.contains("is-snapped-left") || win.classList.contains("is-snapped-right")) {
+          clearSnap(win);
+          win.dataset.dx = "0";
+          win.dataset.dy = "0";
+          win.style.transform = "";
+        }
 
         let curX = Number(win.dataset.dx || 0);
         let curY = Number(win.dataset.dy || 0);
         const startX = e.clientX - curX;
         const startY = e.clientY - curY;
+        let snapZone = null;
+
         bar.classList.add("is-dragging");
         bar.setPointerCapture(e.pointerId);
 
         const onMove = (ev) => {
-          curX = ev.clientX - startX;
-          curY = ev.clientY - startY;
+          const rect = win.getBoundingClientRect();
+          const maxX = Math.max(80, window.innerWidth * 0.48);
+          const minY = -(window.innerHeight / 2 - rect.height / 2) + 8;
+          const maxY = window.innerHeight / 2 - 48;
+          curX = Math.max(-maxX, Math.min(maxX, ev.clientX - startX));
+          curY = Math.max(minY, Math.min(maxY, ev.clientY - startY));
+
           win.dataset.dx = String(curX);
           win.dataset.dy = String(curY);
           win.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+
+          if (ev.clientY <= 14) snapZone = "top";
+          else if (ev.clientX <= 14) snapZone = "left";
+          else if (ev.clientX >= window.innerWidth - 14) snapZone = "right";
+          else snapZone = null;
+          showSnapPreview(snapZone);
         };
+
         const onUp = () => {
           bar.classList.remove("is-dragging");
+          showSnapPreview(null);
+          if (snapZone === "top") win.classList.add("is-maximized");
+          else if (snapZone === "left") win.classList.add("is-snapped-left");
+          else if (snapZone === "right") win.classList.add("is-snapped-right");
+
           bar.removeEventListener("pointermove", onMove);
           bar.removeEventListener("pointerup", onUp);
           bar.removeEventListener("pointercancel", onUp);
@@ -99,15 +162,16 @@
         if (action === "minimize") {
           win.classList.add("is-minimized");
           win.classList.remove("is-focused");
-          syncTaskbar();
+          focusTopVisible();
         } else if (action === "maximize") {
-          win.classList.remove("is-minimized");
+          win.classList.remove("is-minimized", "is-snapped-left", "is-snapped-right");
           win.classList.toggle("is-maximized");
           focusWindow(win);
         } else if (action === "close") {
           win.classList.add("is-hidden");
-          win.classList.remove("is-focused", "is-minimized", "is-maximized");
-          syncTaskbar();
+          win.classList.remove("is-focused", "is-minimized");
+          clearSnap(win);
+          focusTopVisible();
         }
       });
     });
@@ -117,6 +181,7 @@
       resizeHandle.addEventListener("pointerdown", (e) => {
         if (window.innerWidth <= 680 || e.button !== 0) return;
         if (win.classList.contains("is-maximized")) return;
+        clearSnap(win);
         e.preventDefault();
         e.stopPropagation();
         const rect = win.getBoundingClientRect();
@@ -160,12 +225,67 @@
       } else if (isFocused) {
         win.classList.add("is-minimized");
         win.classList.remove("is-focused");
-        syncTaskbar();
+        focusTopVisible();
       } else {
         focusWindow(win);
       }
     });
   });
+
+  // Start Menu
+  if (startBtn && startMenu) {
+    const closeStart = () => {
+      startMenu.classList.remove("is-open");
+      startBtn.setAttribute("aria-expanded", "false");
+    };
+    startBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = startMenu.classList.toggle("is-open");
+      startBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!startMenu.contains(e.target) && e.target !== startBtn) closeStart();
+    });
+
+    startMenu.querySelectorAll("[data-start-app]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openApp(btn.dataset.startApp);
+        closeStart();
+      });
+    });
+
+    startMenu.querySelectorAll("[data-wm-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.wmAction;
+        if (act === "minimize-all") {
+          windows.forEach((w) => {
+            if (!w.classList.contains("is-hidden")) {
+              w.classList.add("is-minimized");
+              w.classList.remove("is-focused");
+            }
+          });
+          syncTaskbar();
+        } else if (act === "cascade") {
+          let step = 0;
+          windows.forEach((w) => {
+            if (!w.classList.contains("is-hidden")) {
+              w.classList.remove("is-minimized");
+              clearSnap(w);
+              const d = (step - 1) * 26;
+              w.dataset.dx = String(d);
+              w.dataset.dy = String(d);
+              w.style.width = "";
+              w.style.height = "";
+              w.style.transform = `translate3d(${d}px, ${d}px, 0)`;
+              focusWindow(w);
+              step += 1;
+            }
+          });
+        }
+        closeStart();
+      });
+    });
+  }
 
   syncTaskbar();
 
@@ -233,37 +353,121 @@
     });
   }
 
-  // --- Calculator App ---
+  // --- Calculator App (Windows Calculator inspired) ---
+  const calcWin = document.getElementById("win-calc");
   const calcExprEl = document.getElementById("calc-expr");
   const calcValEl = document.getElementById("calc-val");
   const calcGrid = document.getElementById("calc-grid");
-  const calcWin = document.getElementById("win-calc");
+  const calcHistEl = document.getElementById("calc-history");
+  const calcHistToggle = document.getElementById("calc-hist-toggle");
+  const calcModeLabel = document.getElementById("calc-mode-label");
 
-  if (calcExprEl && calcValEl && calcGrid) {
+  if (calcWin && calcExprEl && calcValEl && calcGrid) {
+    const STD_KEYS = [
+      ["%", "op"], ["CE", "op"], ["C", "op"], ["DEL", "op"],
+      ["1/x", "fn"], ["x²", "fn"], ["√x", "fn"], ["/", "op"],
+      ["7", "num"], ["8", "num"], ["9", "num"], ["*", "op"],
+      ["4", "num"], ["5", "num"], ["6", "num"], ["-", "op"],
+      ["1", "num"], ["2", "num"], ["3", "num"], ["+", "op"],
+      ["±", "fn"], ["0", "num"], [".", "num"], ["=", "eq"],
+    ];
+
+    const SCI_KEYS = [
+      ["sin", "fn"], ["cos", "fn"], ["tan", "fn"], ["C", "op"], ["DEL", "op"],
+      ["x²", "fn"], ["1/x", "fn"], ["√x", "fn"], ["(", "fn"], [")", "fn"],
+      ["xʸ", "fn"], ["log", "fn"], ["ln", "fn"], ["n!", "fn"], ["/", "op"],
+      ["π", "fn"], ["7", "num"], ["8", "num"], ["9", "num"], ["*", "op"],
+      ["e", "fn"], ["4", "num"], ["5", "num"], ["6", "num"], ["-", "op"],
+      ["%", "fn"], ["1", "num"], ["2", "num"], ["3", "num"], ["+", "op"],
+      ["CE", "fn"], ["±", "fn"], ["0", "num"], [".", "num"], ["=", "eq"],
+    ];
+
+    const KEY_LABELS = { "/": "÷", "*": "×", "-": "−", DEL: "⌫" };
+    let mode = "standard";
     let expr = "";
+    let memory = null;
+    const history = [];
 
-    const evalCalc = () => {
-      if (!expr) {
-        calcValEl.textContent = "0";
-        return;
-      }
-      if (!/^[0-9+\-*/.%() ]+$/.test(expr)) {
-        calcValEl.textContent = "Err";
-        return;
-      }
-      try {
-        const result = Function(`"use strict"; return (${expr});`)();
-        if (typeof result === "number" && Number.isFinite(result)) {
-          const formatted = Number(result.toFixed(10)).toString();
-          calcExprEl.textContent = `${expr} =`;
-          calcValEl.textContent = formatted;
-          expr = formatted;
-        } else {
-          calcValEl.textContent = "Err";
+    const memBtns = Array.from(document.querySelectorAll("[data-calc-mem]"));
+    const syncMemBtns = () => {
+      memBtns.forEach((b) => {
+        if (b.dataset.calcMem === "MC" || b.dataset.calcMem === "MR") {
+          b.disabled = memory === null;
         }
-      } catch {
-        calcValEl.textContent = "Err";
+      });
+    };
+
+    const renderGrid = () => {
+      const keys = mode === "scientific" ? SCI_KEYS : STD_KEYS;
+      calcGrid.classList.toggle("is-sci", mode === "scientific");
+      calcWin.classList.toggle("is-scientific", mode === "scientific");
+      if (calcModeLabel) calcModeLabel.textContent = mode;
+      calcGrid.innerHTML = keys
+        .map(([k, kind]) => {
+          const cls = kind === "op" ? " is-op" : kind === "fn" ? " is-fn" : kind === "eq" ? " is-eq" : "";
+          return `<button type="button" class="calc-btn${cls}" data-calc="${k}">${KEY_LABELS[k] || k}</button>`;
+        })
+        .join("");
+    };
+
+    const renderHistory = () => {
+      if (!calcHistEl) return;
+      if (!history.length) {
+        calcHistEl.innerHTML = `<span class="muted" style="font-size:11px;">no history yet</span>`;
+        return;
       }
+      calcHistEl.innerHTML = history
+        .map(
+          (item, i) =>
+            `<button type="button" class="calc-hist-item" data-hist-idx="${i}">` +
+            `<span class="calc-hist-expr">${item.expr} =</span>` +
+            `<span class="calc-hist-res">${item.res}</span>` +
+            `</button>`
+        )
+        .join("");
+    };
+
+    const factorial = (n) => {
+      if (n < 0 || !Number.isInteger(n) || n > 170) return NaN;
+      let r = 1;
+      for (let i = 2; i <= n; i += 1) r *= i;
+      return r;
+    };
+
+    const safeEval = (rawExpr) => {
+      const prepared = rawExpr
+        .replace(/π/g, `(${Math.PI})`)
+        .replace(/\be\b/g, `(${Math.E})`)
+        .replace(/\^/g, "**");
+      if (!/^[0-9+\-*/.%() eE]+$/.test(prepared)) return NaN;
+      const val = Function(`"use strict"; return (${prepared});`)();
+      return typeof val === "number" && Number.isFinite(val) ? val : NaN;
+    };
+
+    const formatNum = (n) => (Number.isFinite(n) ? Number(n.toPrecision(12)).toString() : "Err");
+
+    const applyUnary = (fnName) => {
+      const cur = safeEval(expr || calcValEl.textContent || "0");
+      if (!Number.isFinite(cur)) {
+        calcValEl.textContent = "Err";
+        return;
+      }
+      let res = NaN;
+      if (fnName === "1/x") res = cur === 0 ? NaN : 1 / cur;
+      else if (fnName === "x²") res = cur * cur;
+      else if (fnName === "√x") res = cur < 0 ? NaN : Math.sqrt(cur);
+      else if (fnName === "±") res = -cur;
+      else if (fnName === "sin") res = Math.sin((cur * Math.PI) / 180);
+      else if (fnName === "cos") res = Math.cos((cur * Math.PI) / 180);
+      else if (fnName === "tan") res = Math.tan((cur * Math.PI) / 180);
+      else if (fnName === "log") res = cur <= 0 ? NaN : Math.log10(cur);
+      else if (fnName === "ln") res = cur <= 0 ? NaN : Math.log(cur);
+      else if (fnName === "n!") res = factorial(cur);
+
+      const formatted = formatNum(res);
+      calcExprEl.textContent = `${fnName}(${cur})`;
+      calcValEl.textContent = formatted;
+      expr = formatted === "Err" ? "" : formatted;
     };
 
     const handleCalcKey = (key) => {
@@ -271,26 +475,88 @@
         expr = "";
         calcExprEl.textContent = "";
         calcValEl.textContent = "0";
+      } else if (key === "CE") {
+        expr = "";
+        calcValEl.textContent = "0";
       } else if (key === "DEL") {
         expr = expr.slice(0, -1);
         calcValEl.textContent = expr || "0";
       } else if (key === "=") {
-        evalCalc();
+        if (!expr) return;
+        const val = safeEval(expr);
+        const formatted = formatNum(val);
+        calcExprEl.textContent = `${expr} =`;
+        calcValEl.textContent = formatted;
+        if (formatted !== "Err") {
+          history.unshift({ expr, res: formatted });
+          if (history.length > 20) history.pop();
+          renderHistory();
+          expr = formatted;
+        } else {
+          expr = "";
+        }
+      } else if (["1/x", "x²", "√x", "±", "sin", "cos", "tan", "log", "ln", "n!"].includes(key)) {
+        applyUnary(key);
+      } else if (key === "xʸ") {
+        expr += "^";
+        calcValEl.textContent = expr;
       } else {
         expr += key;
         calcValEl.textContent = expr;
       }
     };
 
+    renderGrid();
+    renderHistory();
+
     calcGrid.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-calc]");
       if (btn) handleCalcKey(btn.dataset.calc);
     });
 
+    document.querySelectorAll("[data-calc-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mode = btn.dataset.calcMode;
+        document.querySelectorAll("[data-calc-mode]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        renderGrid();
+      });
+    });
+
+    calcHistToggle?.addEventListener("click", () => {
+      calcHistEl?.classList.toggle("is-open");
+      calcHistToggle.classList.toggle("is-active");
+    });
+
+    calcHistEl?.addEventListener("click", (e) => {
+      const item = e.target.closest("[data-hist-idx]");
+      if (!item) return;
+      const entry = history[Number(item.dataset.histIdx)];
+      if (entry) {
+        expr = entry.res;
+        calcExprEl.textContent = `${entry.expr} =`;
+        calcValEl.textContent = entry.res;
+      }
+    });
+
+    memBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const op = btn.dataset.calcMem;
+        const cur = Number(calcValEl.textContent);
+        if (op === "MC") memory = null;
+        else if (op === "MR" && memory !== null) {
+          expr = String(memory);
+          calcValEl.textContent = expr;
+        } else if (op === "MS" && Number.isFinite(cur)) memory = cur;
+        else if (op === "M+" && Number.isFinite(cur)) memory = (memory || 0) + cur;
+        else if (op === "M-" && Number.isFinite(cur)) memory = (memory || 0) - cur;
+        syncMemBtns();
+      });
+    });
+
     document.addEventListener("keydown", (e) => {
-      if (!calcWin || !calcWin.classList.contains("is-focused")) return;
+      if (!calcWin.classList.contains("is-focused")) return;
       if (calcWin.classList.contains("is-hidden") || calcWin.classList.contains("is-minimized")) return;
-      if (/^[0-9+\-*/.%]$/.test(e.key)) {
+      if (/^[0-9+\-*/.%()^]$/.test(e.key)) {
         e.preventDefault();
         handleCalcKey(e.key);
       } else if (e.key === "Enter") {

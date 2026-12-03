@@ -9,12 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body class="os-mode" data-theme="amber">
   <div class="crt-overlay" aria-hidden="true"></div>
 
   <main class="os-desktop" id="os-desktop">
+    <div id="os-snap-preview" class="os-snap-preview" aria-hidden="true"></div>
     <!-- 1. Home / Profile & Terminal Window -->
     <section class="os-window terminal is-focused" id="win-home" data-app="home" aria-label="Home terminal window">
       <header class="terminal-bar">
@@ -238,8 +239,8 @@
       <div class="win-resize-handle" aria-hidden="true"></div>
     </section>
 
-    <!-- 4. Calculator Window -->
-    <section class="os-window os-window-sm is-hidden" id="win-calc" data-app="calc" aria-label="Calculator window">
+    <!-- 4. Calculator Window (Windows Calculator inspired) -->
+    <section class="os-window os-window-calc is-hidden" id="win-calc" data-app="calc" aria-label="Calculator window">
       <header class="terminal-bar">
         <div class="window-controls">
           <button type="button" class="dot dot-red" data-win-action="close" title="Close window" aria-label="Close window"></button>
@@ -247,34 +248,29 @@
           <button type="button" class="dot dot-green" data-win-action="maximize" title="Maximize / Restore" aria-label="Maximize window"></button>
         </div>
         <div class="terminal-title">calc.app</div>
-        <span class="tray-hide-sm muted" style="font-size:11px;">std</span>
+        <span class="tray-hide-sm muted" id="calc-mode-label" style="font-size:11px;">standard</span>
       </header>
       <div class="terminal-body">
+        <div class="calc-header">
+          <div class="calc-mode-tabs">
+            <button type="button" class="mini-btn is-active" data-calc-mode="standard">standard</button>
+            <button type="button" class="mini-btn" data-calc-mode="scientific">scientific</button>
+          </div>
+          <button type="button" class="mini-btn" id="calc-hist-toggle">history</button>
+        </div>
         <div class="calc-display">
           <div class="calc-expr" id="calc-expr"></div>
           <div class="calc-val" id="calc-val">0</div>
         </div>
-        <div class="calc-grid" id="calc-grid">
-          <button type="button" class="calc-btn is-op" data-calc="C">C</button>
-          <button type="button" class="calc-btn is-op" data-calc="DEL">⌫</button>
-          <button type="button" class="calc-btn is-op" data-calc="%">%</button>
-          <button type="button" class="calc-btn is-op" data-calc="/">÷</button>
-          <button type="button" class="calc-btn" data-calc="7">7</button>
-          <button type="button" class="calc-btn" data-calc="8">8</button>
-          <button type="button" class="calc-btn" data-calc="9">9</button>
-          <button type="button" class="calc-btn is-op" data-calc="*">×</button>
-          <button type="button" class="calc-btn" data-calc="4">4</button>
-          <button type="button" class="calc-btn" data-calc="5">5</button>
-          <button type="button" class="calc-btn" data-calc="6">6</button>
-          <button type="button" class="calc-btn is-op" data-calc="-">−</button>
-          <button type="button" class="calc-btn" data-calc="1">1</button>
-          <button type="button" class="calc-btn" data-calc="2">2</button>
-          <button type="button" class="calc-btn" data-calc="3">3</button>
-          <button type="button" class="calc-btn is-op" data-calc="+">+</button>
-          <button type="button" class="calc-btn is-wide" data-calc="0">0</button>
-          <button type="button" class="calc-btn" data-calc=".">.</button>
-          <button type="button" class="calc-btn is-eq" data-calc="=">=</button>
+        <div class="calc-mem-row">
+          <button type="button" class="calc-mem-btn" data-calc-mem="MC" disabled>MC</button>
+          <button type="button" class="calc-mem-btn" data-calc-mem="MR" disabled>MR</button>
+          <button type="button" class="calc-mem-btn" data-calc-mem="M+">M+</button>
+          <button type="button" class="calc-mem-btn" data-calc-mem="M-">M-</button>
+          <button type="button" class="calc-mem-btn" data-calc-mem="MS">MS</button>
         </div>
+        <div class="calc-history" id="calc-history"></div>
+        <div class="calc-grid" id="calc-grid"></div>
       </div>
       <div class="win-resize-handle" aria-hidden="true"></div>
     </section>
@@ -313,10 +309,24 @@
     </section>
   </main>
 
+  <!-- Start Menu -->
+  <div class="os-start-menu" id="os-start-menu" role="menu" aria-label="Start Menu">
+    <span class="start-section-label">Apps</span>
+    <button type="button" class="start-item" data-start-app="home"><span>~/home</span><span class="start-item-hint">profile &amp; cli</span></button>
+    <button type="button" class="start-item" data-start-app="projects"><span>~/projects</span><span class="start-item-hint">builds</span></button>
+    <button type="button" class="start-item" data-start-app="notepad"><span>notepad</span><span class="start-item-hint">notes.txt</span></button>
+    <button type="button" class="start-item" data-start-app="calc"><span>calculator</span><span class="start-item-hint">std / sci</span></button>
+    <button type="button" class="start-item" data-start-app="cats"><span>cat gallery</span><span class="start-item-hint">10 photos</span></button>
+    <div class="start-sep"></div>
+    <span class="start-section-label">Window Manager</span>
+    <button type="button" class="start-item" data-wm-action="cascade"><span>cascade windows</span><span class="start-item-hint">arrange</span></button>
+    <button type="button" class="start-item" data-wm-action="minimize-all"><span>minimize all</span><span class="start-item-hint">show desktop</span></button>
+  </div>
+
   <!-- OS Taskbar -->
   <nav class="os-taskbar" aria-label="OS Taskbar">
     <div class="taskbar-left">
-      <span class="os-brand">CATT_OS</span>
+      <button type="button" class="os-brand" id="os-start-btn" aria-haspopup="true" aria-expanded="false">CATT_OS</button>
       <button type="button" class="taskbar-btn is-active" data-taskbar-app="home">~/home</button>
       <button type="button" class="taskbar-btn" data-taskbar-app="projects">~/projects</button>
       <button type="button" class="taskbar-btn" data-taskbar-app="notepad">notepad</button>
@@ -351,6 +361,6 @@
   <script src="config.js?v=8"></script>
   <script src="vault.js?v=8"></script>
   <script src="script.js?v=18"></script>
-  <script src="os.js?v=18"></script>
+  <script src="os.js?v=20"></script>
 </body>
 </html>
