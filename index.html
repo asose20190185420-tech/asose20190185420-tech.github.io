@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 </head>
 <body class="os-mode" data-theme="amber">
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -333,6 +333,20 @@
     </section>
   </main>
 
+  <!-- Custom Right-Click Context Menu -->
+  <div class="os-context-menu" id="os-context-menu" role="menu" aria-label="Desktop context menu">
+    <button type="button" class="ctx-item" data-ctx="summon-cat"><span>summon cat</span><span class="ctx-hint">:3</span></button>
+    <button type="button" class="ctx-item" data-ctx="refresh"><span>refresh</span><span class="ctx-hint">reload</span></button>
+    <button type="button" class="ctx-item" data-ctx="google"><span>google</span><span class="ctx-hint">new tab</span></button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item" data-ctx="app:notepad"><span>open notepad</span><span class="ctx-hint">notes.txt</span></button>
+    <button type="button" class="ctx-item" data-ctx="app:calc"><span>open calculator</span><span class="ctx-hint">calc</span></button>
+    <button type="button" class="ctx-item" data-ctx="app:cats"><span>open cat gallery</span><span class="ctx-hint">photos</span></button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item" data-ctx="cascade"><span>cascade windows</span><span class="ctx-hint">arrange</span></button>
+    <button type="button" class="ctx-item" data-ctx="minimize-all"><span>minimize all</span><span class="ctx-hint">desktop</span></button>
+  </div>
+
   <!-- Start Menu -->
   <div class="os-start-menu" id="os-start-menu" role="menu" aria-label="Start Menu">
     <span class="start-section-label">Apps</span>
@@ -385,6 +399,6 @@
   <script src="config.js?v=8"></script>
   <script src="vault.js?v=8"></script>
   <script src="script.js?v=18"></script>
-  <script src="os.js?v=21"></script>
+  <script src="os.js?v=22"></script>
 </body>
 </html>

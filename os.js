@@ -116,6 +116,9 @@
         const startY = e.clientY - curY;
         let snapZone = null;
 
+        e.preventDefault();
+        window.getSelection()?.removeAllRanges();
+        document.body.classList.add("is-desktop-dragging");
         bar.classList.add("is-dragging");
         bar.setPointerCapture(e.pointerId);
 
@@ -139,6 +142,7 @@
         };
 
         const onUp = () => {
+          document.body.classList.remove("is-desktop-dragging");
           bar.classList.remove("is-dragging");
           showSnapPreview(null);
           if (snapZone === "top") win.classList.add("is-maximized");
@@ -312,8 +316,11 @@
   if (selectionBox) {
     desktop.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
-      if (e.target.closest(".os-window, .desktop-icon, .os-taskbar, .os-start-menu")) return;
+      if (e.target.closest(".os-window, .desktop-icon, .os-taskbar, .os-start-menu, .os-context-menu, .summoned-cat")) return;
 
+      e.preventDefault();
+      window.getSelection()?.removeAllRanges();
+      document.body.classList.add("is-desktop-dragging");
       clearIconSelection();
       const startX = e.clientX;
       const startY = e.clientY;
@@ -356,6 +363,7 @@
       };
 
       const onUp = () => {
+        document.body.classList.remove("is-desktop-dragging");
         selectionBox.classList.remove("is-active");
         desktop.removeEventListener("pointermove", onMove);
         desktop.removeEventListener("pointerup", onUp);
@@ -365,6 +373,115 @@
       desktop.addEventListener("pointermove", onMove);
       desktop.addEventListener("pointerup", onUp);
       desktop.addEventListener("pointercancel", onUp);
+    });
+  }
+
+  // --- Custom Right-Click Context Menu & Summon Cat ---
+  const ctxMenu = document.getElementById("os-context-menu");
+  let lastCtxX = 140;
+  let lastCtxY = 140;
+
+  function spawnDesktopCat(x, y) {
+    const cat = document.createElement("div");
+    cat.className = "summoned-cat";
+    const poses = [
+      " /\\_/\\ \n( o.o )\n > ^ < ",
+      " /\\_/\\ \n( ^.^ )\n > ^ < ",
+      " /\\_/\\ \n( ^o^ )\n > ^ < ",
+    ];
+    const msgs = ["meow~", "prrrrr~", "zero thoughts", "dblclick to shoo"];
+    let msgIdx = 0;
+
+    cat.innerHTML =
+      `<pre class="summoned-cat-art">${poses[0]}</pre>` +
+      `<span class="summoned-cat-msg">${msgs[0]}</span>`;
+
+    const left = Math.max(12, Math.min(window.innerWidth - 110, x - 40));
+    const top = Math.max(12, Math.min(window.innerHeight - 140, y - 40));
+    cat.style.left = `${left}px`;
+    cat.style.top = `${top}px`;
+
+    const artEl = cat.querySelector(".summoned-cat-art");
+    const msgEl = cat.querySelector(".summoned-cat-msg");
+
+    cat.addEventListener("click", (e) => {
+      e.stopPropagation();
+      msgIdx = (msgIdx + 1) % msgs.length;
+      artEl.textContent = poses[msgIdx % poses.length];
+      msgEl.textContent = msgs[msgIdx];
+    });
+
+    cat.addEventListener("dblclick", (e) => {
+      e.stopPropagation();
+      cat.remove();
+    });
+
+    desktop.appendChild(cat);
+  }
+
+  if (ctxMenu) {
+    const closeCtx = () => ctxMenu.classList.remove("is-open");
+
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target.closest("input, textarea")) return;
+      e.preventDefault();
+      lastCtxX = e.clientX;
+      lastCtxY = e.clientY;
+
+      ctxMenu.classList.add("is-open");
+      const rect = ctxMenu.getBoundingClientRect();
+      const left = Math.min(e.clientX, window.innerWidth - rect.width - 8);
+      const top = Math.min(e.clientY, window.innerHeight - rect.height - 56);
+      ctxMenu.style.left = `${Math.max(8, left)}px`;
+      ctxMenu.style.top = `${Math.max(8, top)}px`;
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!ctxMenu.contains(e.target)) closeCtx();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCtx();
+    });
+
+    ctxMenu.querySelectorAll("[data-ctx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.ctx;
+        closeCtx();
+        if (act === "summon-cat") {
+          spawnDesktopCat(lastCtxX, lastCtxY);
+        } else if (act === "refresh") {
+          window.location.reload();
+        } else if (act === "google") {
+          window.open("https://www.google.com", "_blank", "noopener,noreferrer");
+        } else if (act.startsWith("app:")) {
+          openApp(act.slice(4));
+        } else if (act === "minimize-all") {
+          windows.forEach((w) => {
+            if (!w.classList.contains("is-hidden")) {
+              w.classList.add("is-minimized");
+              w.classList.remove("is-focused");
+            }
+          });
+          syncTaskbar();
+        } else if (act === "cascade") {
+          let step = 0;
+          windows.forEach((w) => {
+            if (!w.classList.contains("is-hidden")) {
+              w.classList.remove("is-minimized");
+              clearSnap(w);
+              const d = (step - 1) * 26;
+              w.dataset.dx = String(d);
+              w.dataset.dy = String(d);
+              w.style.width = "";
+              w.style.height = "";
+              w.style.transform = `translate3d(${d}px, ${d}px, 0)`;
+              focusWindow(w);
+              step += 1;
+            }
+          });
+        }
+      });
     });
   }
 

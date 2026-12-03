@@ -1914,3 +1914,97 @@ body.os-mode .terminal-bar.is-dragging {
     display: none;
   }
 }
+
+/* --- Prevent Text Selection While Dragging --- */
+body.is-desktop-dragging,
+body.is-desktop-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* --- Custom Right-Click Context Menu --- */
+.os-context-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 195px;
+  background: var(--surface-bar);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 14px 36px var(--shadow);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.os-context-menu.is-open {
+  display: flex;
+}
+
+.ctx-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ctx-item:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.ctx-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ctx-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* --- Summoned Desktop Cats --- */
+.summoned-cat {
+  position: fixed;
+  z-index: 32;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 10px 26px var(--shadow);
+  user-select: none;
+  cursor: pointer;
+}
+
+.summoned-cat:hover {
+  border-color: var(--accent);
+}
+
+.summoned-cat-art {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--accent);
+  white-space: pre;
+}
+
+.summoned-cat-msg {
+  font-size: 10.5px;
+  color: var(--muted);
+}
