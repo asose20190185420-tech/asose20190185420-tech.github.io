@@ -417,23 +417,15 @@
   let lastCtxX = 140;
   let lastCtxY = 140;
 
-  function spawnDesktopCat(x, y, variant = "normal") {
+  function spawnDesktopCat(x, y) {
     const cat = document.createElement("div");
     cat.className = "summoned-cat";
-    const poses = variant === "goog"
-      ? [
-          " /\\_/\\ \n( O_O )\n > ^ < ",
-          " /\\_/\\ \n( o_O )\n > ^ < ",
-          " /\\_/\\ \n( O_o )\n > ^ < ",
-        ]
-      : [
-          " /\\_/\\ \n( o.o )\n > ^ < ",
-          " /\\_/\\ \n( ^.^ )\n > ^ < ",
-          " /\\_/\\ \n( ^o^ )\n > ^ < ",
-        ];
-    const msgs = variant === "goog"
-      ? ["goog", "O_O", "zero thoughts", "dblclick to shoo"]
-      : ["meow~", "prrrrr~", "zero thoughts", "dblclick to shoo"];
+    const poses = [
+      " /\\_/\\ \n( o.o )\n > ^ < ",
+      " /\\_/\\ \n( ^.^ )\n > ^ < ",
+      " /\\_/\\ \n( ^o^ )\n > ^ < ",
+    ];
+    const msgs = ["meow~", "prrrrr~", "zero thoughts", "dblclick to shoo"];
     let msgIdx = 0;
 
     cat.innerHTML =
@@ -496,8 +488,6 @@
           spawnDesktopCat(lastCtxX, lastCtxY);
         } else if (act === "refresh") {
           window.location.reload();
-        } else if (act === "goog") {
-          spawnDesktopCat(lastCtxX, lastCtxY, "goog");
         } else if (act.startsWith("app:")) {
           openApp(act.slice(4));
         } else if (act === "minimize-all") {
