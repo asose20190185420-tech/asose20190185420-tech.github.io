@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -57,12 +57,15 @@
         </div>
 
         <div id="admin-dashboard" class="admin-dashboard" hidden>
-          <div class="admin-notice">
-            <strong>Static Hosting Note:</strong> GitHub Pages has no server database, so <em>used</em> / <em>revoked</em> states are tracked per-browser in <code>localStorage</code>. To permanently add or rotate codes across all devices, generate codes below and click <strong>Download vault.js</strong> to replace the file in your repo.
+          <div id="admin-mode-notice" class="admin-notice">
+            <strong>Static Fallback Mode:</strong> Set <code>workerUrl</code> in <code>config.js</code> after deploying your Cloudflare Worker for true global one-time-use tracking across all devices.
           </div>
 
           <div class="intro-section">
-            <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">edit --encrypted-profile</span></p>
+            <div class="admin-toolbar">
+              <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">edit --encrypted-profile</span></p>
+              <button id="save-profile-btn" type="button" class="mini-btn" hidden>save profile to cloudflare</button>
+            </div>
             <div class="admin-form-grid">
               <label class="admin-field">
                 <span>Exact DOB (hidden by default)</span>
@@ -79,7 +82,8 @@
             <div class="admin-toolbar">
               <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">codes --list</span> <span id="admin-code-summary" class="peek-hint"></span></p>
               <div class="link-row">
-                <button id="gen-code-btn" type="button" class="mini-btn">+ generate new code</button>
+                <button id="gen-code-btn" type="button" class="mini-btn">+ generate 1 code</button>
+                <button id="gen-30-btn" type="button" class="mini-btn" hidden>+ generate 30 codes</button>
                 <button id="export-vault-btn" type="button" class="peek-btn">download vault.js</button>
                 <button id="reset-local-btn" type="button" class="mini-btn">reset local locks</button>
               </div>
@@ -117,7 +121,8 @@
     </footer>
   </main>
 
-  <script src="vault.js?v=5"></script>
-  <script src="script.js?v=5"></script>
+  <script src="config.js?v=6"></script>
+  <script src="vault.js?v=6"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>

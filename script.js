@@ -5,6 +5,8 @@ const USED_CODES_KEY = "site-used-visitor-codes";
 const REVOKED_CODES_KEY = "site-revoked-visitor-codes";
 let themeIndex = 0;
 
+const WORKER_URL = (window.VAULT_CONFIG?.workerUrl || "").replace(/\/+$/, "");
+
 const body = document.body;
 const themeToggle = document.getElementById("theme-toggle");
 const cliForm = document.getElementById("cli-form");
@@ -276,7 +278,7 @@ if (catStage && catArt && catSpeech && purrCounter) {
   }, 2600);
 }
 
-// --- Web Crypto Vault Helpers (intro.html & admin.html) ---
+// --- Web Crypto Vault Helpers (local fallback) ---
 function readList(key) {
   try {
     const parsed = JSON.parse(localStorage.getItem(key) || "[]");
@@ -350,7 +352,7 @@ const dobValueEl = document.getElementById("dob-value");
 const schoolValueEl = document.getElementById("school-value");
 const schoolEduMetaEl = document.getElementById("school-edu-meta");
 
-if (unlockForm && unlockInput && unlockStatus && window.SITE_VAULT) {
+if (unlockForm && unlockInput && unlockStatus) {
   unlockForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const code = unlockInput.value.trim().toUpperCase();
@@ -362,6 +364,40 @@ if (unlockForm && unlockInput && unlockStatus && window.SITE_VAULT) {
       return;
     }
 
+    // 1) Global Cloudflare Worker mode
+    if (WORKER_URL) {
+      try {
+        unlockStatus.textContent = "Verifying code...";
+        const res = await fetch(`${WORKER_URL}/unlock`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          unlockStatus.textContent = data.error || "Unlock failed.";
+          unlockStatus.classList.add("is-err");
+          return;
+        }
+
+        if (dobValueEl) dobValueEl.textContent = data.profile.dob || "—";
+        if (schoolValueEl) schoolValueEl.textContent = data.profile.schoolAddress || "—";
+        if (schoolEduMetaEl) schoolEduMetaEl.textContent = data.profile.schoolAddress || "—";
+
+        unlockInput.value = "";
+        unlockInput.disabled = true;
+        unlockForm.querySelector("button").disabled = true;
+        unlockStatus.textContent = `Unlocked with ${data.label}. Code burned globally.`;
+        unlockStatus.classList.add("is-ok");
+      } catch {
+        unlockStatus.textContent = "Could not reach verification server.";
+        unlockStatus.classList.add("is-err");
+      }
+      return;
+    }
+
+    // 2) Local encrypted vault.js fallback
+    if (!window.SITE_VAULT) return;
     try {
       const codeHash = await sha256Hex(code);
       const entry = window.SITE_VAULT.visitors[codeHash];
@@ -420,22 +456,77 @@ const adminPassInput = document.getElementById("admin-passcode-input");
 const adminAuthStatus = document.getElementById("admin-auth-status");
 const adminAuthSection = document.getElementById("admin-auth-section");
 const adminDashboard = document.getElementById("admin-dashboard");
+const adminModeNotice = document.getElementById("admin-mode-notice");
 const adminDobInput = document.getElementById("admin-dob-input");
 const adminSchoolInput = document.getElementById("admin-school-input");
+const saveProfileBtn = document.getElementById("save-profile-btn");
 const adminCodesTbody = document.getElementById("admin-codes-tbody");
 const adminCodeSummary = document.getElementById("admin-code-summary");
 const genCodeBtn = document.getElementById("gen-code-btn");
+const gen30Btn = document.getElementById("gen-30-btn");
 const exportVaultBtn = document.getElementById("export-vault-btn");
 const resetLocalBtn = document.getElementById("reset-local-btn");
 const newCodesBox = document.getElementById("new-codes-box");
 const newCodesList = document.getElementById("new-codes-list");
 
-if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
-  let workingVault = JSON.parse(JSON.stringify(window.SITE_VAULT));
+if (adminLoginForm && adminDashboard) {
+  let workingVault = window.SITE_VAULT ? JSON.parse(JSON.stringify(window.SITE_VAULT)) : null;
   let unlockedMasterKey = null;
+  let adminPasscode = "";
   const newlyGeneratedCodes = [];
 
-  function renderCodeTable() {
+  async function workerAdminFetch(path, options = {}) {
+    const res = await fetch(`${WORKER_URL}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminPasscode}`,
+        ...(options.headers || {}),
+      },
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Request failed");
+    return data;
+  }
+
+  function renderWorkerCodeTable(codes) {
+    let activeCount = 0;
+    adminCodesTbody.innerHTML = "";
+    codes.sort((a, b) => a.label.localeCompare(b.label));
+
+    codes.forEach((item) => {
+      if (item.status === "active") activeCount += 1;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.label}</td>
+        <td><code>${item.code}</code></td>
+        <td><span class="status-pill is-${item.status}">${item.status}</span></td>
+        <td></td>
+      `;
+
+      const actionBtn = document.createElement("button");
+      actionBtn.type = "button";
+      actionBtn.className = "mini-btn";
+      const nextStatus = item.status === "active" ? "revoked" : "active";
+      actionBtn.textContent = item.status === "active" ? "revoke" : "restore";
+      actionBtn.addEventListener("click", async () => {
+        await workerAdminFetch("/admin/status", {
+          method: "POST",
+          body: JSON.stringify({ code: item.code, status: nextStatus }),
+        });
+        const state = await workerAdminFetch("/admin/state");
+        renderWorkerCodeTable(state.codes);
+      });
+
+      tr.lastElementChild.appendChild(actionBtn);
+      adminCodesTbody.appendChild(tr);
+    });
+
+    adminCodeSummary.textContent = `(${activeCount}/${codes.length} active globally)`;
+  }
+
+  function renderLocalCodeTable() {
+    if (!workingVault) return;
     const used = readList(USED_CODES_KEY);
     const revoked = readList(REVOKED_CODES_KEY);
     const entries = Object.entries(workingVault.visitors);
@@ -467,7 +558,7 @@ if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
         actionBtn.addEventListener("click", () => {
           writeList(USED_CODES_KEY, readList(USED_CODES_KEY).filter((h) => h !== hash));
           writeList(REVOKED_CODES_KEY, readList(REVOKED_CODES_KEY).filter((h) => h !== hash));
-          renderCodeTable();
+          renderLocalCodeTable();
         });
       } else {
         actionBtn.textContent = "revoke";
@@ -475,7 +566,7 @@ if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
           const next = readList(REVOKED_CODES_KEY);
           if (!next.includes(hash)) next.push(hash);
           writeList(REVOKED_CODES_KEY, next);
-          renderCodeTable();
+          renderLocalCodeTable();
         });
       }
 
@@ -488,18 +579,42 @@ if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
 
   adminLoginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const passcode = adminPassInput.value.trim().toUpperCase();
+    adminPasscode = adminPassInput.value.trim().toUpperCase();
     adminAuthStatus.className = "unlock-status";
 
+    if (WORKER_URL) {
+      try {
+        const state = await workerAdminFetch("/admin/state");
+        adminDobInput.value = state.profile.dob || "";
+        adminSchoolInput.value = state.profile.schoolAddress || "";
+
+        adminModeNotice.innerHTML =
+          "<strong>Cloudflare Worker Mode Active:</strong> Codes and profile details are stored globally in Cloudflare KV. Any code used in Incognito or on another device is immediately burned for everyone.";
+        saveProfileBtn.hidden = false;
+        gen30Btn.hidden = false;
+        exportVaultBtn.hidden = true;
+        resetLocalBtn.hidden = true;
+
+        adminAuthSection.hidden = true;
+        adminDashboard.hidden = false;
+        renderWorkerCodeTable(state.codes);
+      } catch {
+        adminAuthStatus.textContent = "Invalid admin passcode or Worker unreachable.";
+        adminAuthStatus.classList.add("is-err");
+      }
+      return;
+    }
+
+    if (!workingVault) return;
     try {
-      const adminHash = await sha256Hex(passcode);
+      const adminHash = await sha256Hex(adminPasscode);
       if (adminHash !== workingVault.admin.hash) {
         adminAuthStatus.textContent = "Invalid admin passcode.";
         adminAuthStatus.classList.add("is-err");
         return;
       }
 
-      const wrapKey = await sha256Bytes(`admin:${passcode}`);
+      const wrapKey = await sha256Bytes(`admin:${adminPasscode}`);
       unlockedMasterKey = await decryptAesCbc(
         workingVault.admin.iv,
         workingVault.admin.ct,
@@ -517,15 +632,46 @@ if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
 
       adminAuthSection.hidden = true;
       adminDashboard.hidden = false;
-      renderCodeTable();
+      renderLocalCodeTable();
     } catch {
       adminAuthStatus.textContent = "Authentication failed.";
       adminAuthStatus.classList.add("is-err");
     }
   });
 
+  saveProfileBtn?.addEventListener("click", async () => {
+    if (!WORKER_URL) return;
+    await workerAdminFetch("/admin/profile", {
+      method: "POST",
+      body: JSON.stringify({
+        dob: adminDobInput.value.trim(),
+        schoolAddress: adminSchoolInput.value.trim(),
+      }),
+    });
+    saveProfileBtn.textContent = "saved!";
+    setTimeout(() => {
+      saveProfileBtn.textContent = "save profile to cloudflare";
+    }, 1500);
+  });
+
+  async function generateWorkerCodes(count) {
+    const res = await workerAdminFetch("/admin/generate", {
+      method: "POST",
+      body: JSON.stringify({ count }),
+    });
+    res.created.forEach((c) => newlyGeneratedCodes.push(c.code));
+    newCodesBox.hidden = false;
+    newCodesList.textContent = newlyGeneratedCodes.join("\n");
+    const state = await workerAdminFetch("/admin/state");
+    renderWorkerCodeTable(state.codes);
+  }
+
   genCodeBtn.addEventListener("click", async () => {
-    if (!unlockedMasterKey) return;
+    if (WORKER_URL) {
+      await generateWorkerCodes(1);
+      return;
+    }
+    if (!unlockedMasterKey || !workingVault) return;
     const rand = crypto.getRandomValues(new Uint8Array(6));
     const hex = Array.from(rand, (b) => b.toString(16).padStart(2, "0").toUpperCase()).join("");
     const code = `VIS-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
@@ -543,11 +689,17 @@ if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
     newlyGeneratedCodes.push(code);
     newCodesBox.hidden = false;
     newCodesList.textContent = newlyGeneratedCodes.join("\n");
-    renderCodeTable();
+    renderLocalCodeTable();
+  });
+
+  gen30Btn?.addEventListener("click", async () => {
+    if (WORKER_URL) {
+      await generateWorkerCodes(30);
+    }
   });
 
   exportVaultBtn.addEventListener("click", async () => {
-    if (!unlockedMasterKey) return;
+    if (!unlockedMasterKey || !workingVault) return;
     const updatedProfile = {
       dob: adminDobInput.value.trim(),
       schoolAddress: adminSchoolInput.value.trim(),
@@ -568,6 +720,6 @@ if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
   resetLocalBtn.addEventListener("click", () => {
     writeList(USED_CODES_KEY, []);
     writeList(REVOKED_CODES_KEY, []);
-    renderCodeTable();
+    renderLocalCodeTable();
   });
 }

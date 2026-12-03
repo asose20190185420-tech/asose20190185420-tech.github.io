@@ -1,0 +1,8 @@
+name = "dipanshu-vault-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# After creating your KV namespace in Cloudflare, paste its id below:
+# [[kv_namespaces]]
+# binding = "VAULT_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
