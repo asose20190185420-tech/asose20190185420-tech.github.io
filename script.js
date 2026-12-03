@@ -462,6 +462,8 @@ const adminSchoolInput = document.getElementById("admin-school-input");
 const saveProfileBtn = document.getElementById("save-profile-btn");
 const adminCodesTbody = document.getElementById("admin-codes-tbody");
 const adminCodeSummary = document.getElementById("admin-code-summary");
+const refreshCodesBtn = document.getElementById("refresh-codes-btn");
+const adminLogoutBtn = document.getElementById("admin-logout-btn");
 const genCodeBtn = document.getElementById("gen-code-btn");
 const gen30Btn = document.getElementById("gen-30-btn");
 const exportVaultBtn = document.getElementById("export-vault-btn");
@@ -470,9 +472,11 @@ const newCodesBox = document.getElementById("new-codes-box");
 const newCodesList = document.getElementById("new-codes-list");
 
 if (adminLoginForm && adminDashboard) {
+  const ADMIN_SESSION_KEY = "site-admin-passcode";
   let workingVault = window.SITE_VAULT ? JSON.parse(JSON.stringify(window.SITE_VAULT)) : null;
   let unlockedMasterKey = null;
   let adminPasscode = "";
+  let pollTimer = null;
   const newlyGeneratedCodes = [];
 
   async function workerAdminFetch(path, options = {}) {
@@ -522,7 +526,23 @@ if (adminLoginForm && adminDashboard) {
       adminCodesTbody.appendChild(tr);
     });
 
-    adminCodeSummary.textContent = `(${activeCount}/${codes.length} active globally)`;
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    adminCodeSummary.textContent = `(${activeCount}/${codes.length} active globally • synced ${now})`;
+  }
+
+  async function refreshWorkerCodes() {
+    if (!WORKER_URL || !adminPasscode) return;
+    const state = await workerAdminFetch("/admin/state");
+    renderWorkerCodeTable(state.codes);
+  }
+
+  function startWorkerPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (!document.hidden && !adminDashboard.hidden) {
+        refreshWorkerCodes().catch(() => {});
+      }
+    }, 5000);
   }
 
   function renderLocalCodeTable() {
@@ -577,10 +597,10 @@ if (adminLoginForm && adminDashboard) {
     adminCodeSummary.textContent = `(${activeCount}/${entries.length} active locally)`;
   }
 
-  adminLoginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    adminPasscode = adminPassInput.value.trim().toUpperCase();
+  async function authenticateAdmin(passcode) {
+    adminPasscode = passcode.trim().toUpperCase();
     adminAuthStatus.className = "unlock-status";
+    if (!adminPasscode) return;
 
     if (WORKER_URL) {
       try {
@@ -589,16 +609,30 @@ if (adminLoginForm && adminDashboard) {
         adminSchoolInput.value = state.profile.schoolAddress || "";
 
         adminModeNotice.innerHTML =
-          "<strong>Cloudflare Worker Mode Active:</strong> Codes and profile details are stored globally in Cloudflare KV. Any code used in Incognito or on another device is immediately burned for everyone.";
+          "<strong>Cloudflare Worker Mode Active:</strong> Codes and profile details are stored globally in Cloudflare KV. Code statuses auto-refresh every 5 seconds without reloading the page.";
         saveProfileBtn.hidden = false;
+        refreshCodesBtn.hidden = false;
         gen30Btn.hidden = false;
         exportVaultBtn.hidden = true;
         resetLocalBtn.hidden = true;
+        if (adminLogoutBtn) adminLogoutBtn.hidden = false;
+
+        try {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, adminPasscode);
+        } catch {
+          // Ignore storage errors.
+        }
 
         adminAuthSection.hidden = true;
         adminDashboard.hidden = false;
         renderWorkerCodeTable(state.codes);
+        startWorkerPolling();
       } catch {
+        try {
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        } catch {
+          // Ignore.
+        }
         adminAuthStatus.textContent = "Invalid admin passcode or Worker unreachable.";
         adminAuthStatus.classList.add("is-err");
       }
@@ -630,6 +664,13 @@ if (adminLoginForm && adminDashboard) {
       adminDobInput.value = profile.dob || "";
       adminSchoolInput.value = profile.schoolAddress || "";
 
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, adminPasscode);
+      } catch {
+        // Ignore.
+      }
+      if (adminLogoutBtn) adminLogoutBtn.hidden = false;
+
       adminAuthSection.hidden = true;
       adminDashboard.hidden = false;
       renderLocalCodeTable();
@@ -637,7 +678,48 @@ if (adminLoginForm && adminDashboard) {
       adminAuthStatus.textContent = "Authentication failed.";
       adminAuthStatus.classList.add("is-err");
     }
+  }
+
+  adminLoginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await authenticateAdmin(adminPassInput.value);
   });
+
+  refreshCodesBtn?.addEventListener("click", async () => {
+    refreshCodesBtn.textContent = "syncing...";
+    try {
+      await refreshWorkerCodes();
+    } finally {
+      refreshCodesBtn.textContent = "refresh";
+    }
+  });
+
+  adminLogoutBtn?.addEventListener("click", () => {
+    clearInterval(pollTimer);
+    adminPasscode = "";
+    unlockedMasterKey = null;
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {
+      // Ignore.
+    }
+    adminDashboard.hidden = true;
+    adminAuthSection.hidden = false;
+    adminLogoutBtn.hidden = true;
+    adminPassInput.value = "";
+    adminAuthStatus.className = "unlock-status";
+    adminAuthStatus.textContent = "Signed out.";
+  });
+
+  // Auto-restore admin session across page refreshes
+  try {
+    const savedAdminCode = sessionStorage.getItem(ADMIN_SESSION_KEY);
+    if (savedAdminCode) {
+      authenticateAdmin(savedAdminCode);
+    }
+  } catch {
+    // Ignore.
+  }
 
   saveProfileBtn?.addEventListener("click", async () => {
     if (!WORKER_URL) return;
