@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #080c10;
   --surface: #0d131a;
   --surface-bar: #121a24;
@@ -137,6 +138,12 @@
   --panel: rgba(56, 49, 38, 0.04);
   --btn-bg: rgba(56, 49, 38, 0.05);
   --shadow: rgba(56, 49, 38, 0.12);
+}
+
+:root[data-theme="light"],
+:root[data-theme="latte"],
+:root[data-theme="paper"] {
+  color-scheme: light;
 }
 
 :root[data-theme="light"] .crt-overlay,
@@ -297,6 +304,11 @@ body {
 .theme-mode-btn:focus-visible {
   border-color: var(--accent);
   background: var(--accent-dim);
+}
+
+.theme-select option {
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 .section-header {
