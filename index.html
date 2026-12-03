@@ -3,65 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dipanshu Negi // Maintenance</title>
-  <meta name="description" content="Dipanshu Negi — site under maintenance." />
+  <title>Dipanshu Negi // Terminal</title>
+  <meta name="description" content="Dipanshu Negi — personal terminal site." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
 
   <main class="viewport">
-    <section class="terminal" aria-label="Maintenance status terminal">
+    <section class="terminal" aria-label="Main terminal">
       <header class="terminal-bar">
         <div class="window-controls" aria-hidden="true">
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
         </div>
-        <div class="terminal-title">dipanshu@asose20190185420-tech.github.io: ~</div>
-        <button id="theme-toggle" class="theme-btn" type="button" title="Cycle terminal phosphor theme">
-          theme: green
-        </button>
+        <div class="terminal-title">dipanshu@site: ~</div>
+        <span id="theme-label" class="theme-label">theme: green</span>
       </header>
 
       <div class="terminal-body" id="terminal-body">
-        <pre class="ascii-banner" aria-hidden="true">
-   __  ___ ___   ____ _  __ ______ ____ _  __ ___    _  __ ______ ____
-  /  |/  // _ | /  _// |/ //_  __// __// |/ // _ |  / |/ // ____// __/
- / /|_/ // __ |_/ / /    /  / /  / _/ /    // __ | /    // /__  / _/  
-/_/  /_//_/ |_/___//_/|_/  /_/  /___//_/|_//_/ |_|/_/|_/ \___/ /___/  
-        </pre>
-
-        <div class="status-badge">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>STATUS: 503 // UNDER MAINTENANCE</span>
+        <div class="home-hero">
+          <h1 class="intro-name">Dipanshu Negi</h1>
+          <p class="intro-role">IITM BS Data Science (Term 1) &middot; Pauri Garhwal, Uttarakhand</p>
+          <p class="cmd-hints">
+            type: <code>intro</code> &middot; <code>projects</code> &middot; <code>help</code> &middot; <code>theme &lt;name&gt;</code> &middot; <code>fish</code>
+          </p>
         </div>
-
-        <div class="log-block">
-          <p><span class="prompt">$</span> <span class="cmd">systemctl status website.service</span></p>
-          <p class="out">● website.service - Dipanshu Negi // Personal Site</p>
-          <p class="out">   Loaded: loaded (/etc/github-pages/asose20190185420-tech.github.io)</p>
-          <p class="out">   Active: <span class="accent">activating (maintenance-mode)</span></p>
-          <p class="out">     Docs: <a href="https://github.com/asose20190185420-tech" target="_blank" rel="noopener noreferrer">github.com/asose20190185420-tech</a></p>
-        </div>
-
-        <div class="progress-section">
-          <div class="progress-label">
-            <span>Deploying updates...</span>
-            <span id="progress-pct">64%</span>
-          </div>
-          <div class="progress-bar" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-fill" id="progress-fill"></div>
-          </div>
-        </div>
-
-        <p class="message">
-          This corner of the internet is currently under maintenance. Or at least, the front door is.
-        </p>
 
         <div id="cli-output" class="cli-output" aria-live="polite"></div>
 
@@ -71,7 +43,7 @@
             id="cli-input"
             class="cli-input"
             type="text"
-            placeholder="type 'help' and press Enter..."
+            placeholder="type 'help' + Enter..."
             spellcheck="false"
             aria-label="Terminal command input"
           />
@@ -86,6 +58,6 @@
     </footer>
   </main>
 
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

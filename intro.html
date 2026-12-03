@@ -9,33 +9,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
 
   <main class="viewport">
-    <section class="terminal terminal-wide" aria-label="Introduction terminal">
+    <section class="terminal" aria-label="Introduction terminal">
       <header class="terminal-bar">
         <div class="window-controls" aria-hidden="true">
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
         </div>
-        <div class="terminal-title">dipanshu@asose20190185420-tech.github.io: ~/intro</div>
-        <button id="theme-toggle" class="theme-btn" type="button" title="Cycle terminal phosphor theme">
-          theme: green
-        </button>
+        <div class="terminal-title">dipanshu@site: ~/intro</div>
+        <span id="theme-label" class="theme-label">theme: green</span>
       </header>
 
-      <div class="terminal-body">
+      <div class="terminal-body" id="terminal-body">
         <div class="intro-header">
           <div>
-            <p class="intro-kicker"><span class="prompt">$</span> neofetch --user dipanshu</p>
             <h1 class="intro-name">Dipanshu Negi</h1>
             <p class="intro-role">IITM BS Data Science (Term 1) // Jack of All Trades, Master of Some</p>
           </div>
-          <a href="index.html" class="peek-btn peek-btn-secondary">&larr; cd ..</a>
+          <a class="text-link" href="https://github.com/asose20190185420-tech" target="_blank" rel="noopener noreferrer">
+            github/@asose20190185420-tech &nearr;
+          </a>
         </div>
 
         <!-- Neofetch-style Mascot + Specs Grid -->
@@ -76,7 +75,7 @@
             </div>
             <div class="spec-row">
               <dt>Current</dt>
-              <dd>IIT Madras — BS in Data Science (Term 1, just started)</dd>
+              <dd>IIT Madras — BS in Data Science (Term 1)</dd>
             </div>
             <div class="spec-row">
               <dt>Alma Mater</dt>
@@ -94,14 +93,13 @@
         </div>
 
         <div class="log-block">
-          <p><span class="prompt">$</span> <span class="cmd">cat about.txt</span></p>
           <p class="out intro-bio">
             Hey! I'm <strong>Dipanshu Negi</strong>, originally from the hills of <strong>Pauri Garhwal, Uttarakhand</strong>. I just completed <strong>Class 12 (2025–26)</strong> in Delhi and recently started <strong>Term 1</strong> of the <strong>IIT Madras BS in Data Science</strong>. I like learning a bit of everything, diving deep into what clicks, and building cool things along the way — preferably with a cat nearby.
           </p>
         </div>
 
         <div class="intro-section">
-          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">ls -l ./education</span></p>
+          <p class="section-label">Education</p>
           <div class="edu-grid">
             <article class="edu-card">
               <div class="edu-badge">CURRENT // TERM 1</div>
@@ -117,7 +115,7 @@
         </div>
 
         <div class="intro-section">
-          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">ls ./traits</span></p>
+          <p class="section-label">Traits</p>
           <ul class="tag-list">
             <li class="tag">Data Science</li>
             <li class="tag">Python</li>
@@ -129,7 +127,7 @@
         </div>
 
         <div class="intro-section">
-          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">unlock --visitor-code</span></p>
+          <p class="section-label">Visitor Unlock</p>
           <form id="visitor-unlock-form" class="unlock-box" autocomplete="off">
             <input
               id="visitor-code-input"
@@ -146,27 +144,28 @@
           </p>
         </div>
 
-        <div class="intro-section">
-          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">cat links.txt</span></p>
-          <div class="link-row">
-            <a class="peek-btn" href="https://github.com/asose20190185420-tech" target="_blank" rel="noopener noreferrer">
-              github/@asose20190185420-tech &nearr;
-            </a>
-            <a class="peek-btn peek-btn-secondary" href="projects.html">
-              ~/.projects &rarr;
-            </a>
-            <a class="peek-btn peek-btn-secondary" href="index.html">
-              &larr; back to maintenance
-            </a>
-          </div>
-        </div>
+        <p class="cmd-hints">
+          type: <code>quit</code> / <code>close</code> &middot; <code>projects</code> &middot; <code>pet</code> / <code>feed</code> / <code>nap</code> &middot; <code>theme &lt;name&gt;</code>
+        </p>
+
+        <div id="cli-output" class="cli-output" aria-live="polite"></div>
+
+        <form id="cli-form" class="cli-form" autocomplete="off">
+          <label for="cli-input" class="prompt">guest@site:~/intro$</label>
+          <input
+            id="cli-input"
+            class="cli-input"
+            type="text"
+            placeholder="type 'quit', 'projects', or 'help'..."
+            spellcheck="false"
+            aria-label="Terminal command input"
+          />
+        </form>
       </div>
     </section>
 
     <footer class="footer">
       <span>&copy; <span id="year"></span> Dipanshu Negi</span>
-      <span class="sep">::</span>
-      <a href="index.html">status</a>
       <span class="sep">::</span>
       <a href="admin.html">admin</a>
       <span class="sep">::</span>
@@ -176,6 +175,6 @@
 
   <script src="config.js?v=8"></script>
   <script src="vault.js?v=8"></script>
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const THEMES = ["green", "amber", "cyan", "monokai", "catppuccin", "dracula", "nord", "gruvbox"];
+const THEMES = ["green", "amber", "cyan", "monokai", "catppuccin", "dracula", "nord", "gruvbox", "light", "latte", "paper"];
 const THEME_STORAGE_KEY = "site-terminal-theme";
 const PURR_STORAGE_KEY = "site-cat-purrs";
 const USED_CODES_KEY = "site-used-visitor-codes";
@@ -9,6 +9,7 @@ const WORKER_URL = (window.VAULT_CONFIG?.workerUrl || "").replace(/\/+$/, "");
 
 const body = document.body;
 const themeToggle = document.getElementById("theme-toggle");
+const themeLabel = document.getElementById("theme-label");
 const cliForm = document.getElementById("cli-form");
 const cliInput = document.getElementById("cli-input");
 const cliOutput = document.getElementById("cli-output");
@@ -25,6 +26,9 @@ function setTheme(name) {
   body.dataset.theme = name;
   if (themeToggle) {
     themeToggle.textContent = `theme: ${name}`;
+  }
+  if (themeLabel) {
+    themeLabel.textContent = `theme: ${name}`;
   }
   try {
     localStorage.setItem(THEME_STORAGE_KEY, name);
@@ -48,10 +52,10 @@ if (themeToggle) {
   });
 }
 
-// --- Hidden-Route Maintenance CLI ---
+// --- Terminal CLI ---
 const MINI_CAT = [
   "  /\\_/\\",
-  " ( ^.^ )  meow~ try 'ls -a' or 'cd .intro'",
+  " ( ^.^ )  meow~ type 'intro' to visit neko.sh",
   "  > ^ <",
 ].join("\n");
 
@@ -66,6 +70,9 @@ const FISH_TRUCK = [
 ].join("\n");
 
 const ROUTES = {
+  home: "index.html",
+  "~": "index.html",
+  "..": "index.html",
   peek: "intro.html",
   intro: "intro.html",
   ".intro": "intro.html",
@@ -80,32 +87,26 @@ const ROUTES = {
 
 const FILES = {
   "readme.md":
-    "Dipanshu Negi's corner of the web.\nLooks under maintenance from the outside. Try 'ls -a' or 'cat maintenance.log'.",
-  "maintenance.log": [
-    "[INFO] 503 facade active on /",
-    "[WARN] /intro.html is still mounted",
-    "[WARN] /projects.html is still mounted",
-    "[HINT] run 'cd .intro' or 'cd .projects' to enter",
-  ].join("\n"),
+    "Dipanshu Negi's personal terminal site.\nType 'intro' for about & neko, 'projects' for builds, or 'theme <name>' to switch themes.",
   ".neko": FISH_TRUCK,
+  neko: FISH_TRUCK,
 };
 
 const COMMANDS = {
   help: () =>
     [
       "Available commands:",
-      "  help     - show this message",
-      "  status   - check maintenance status",
-      "  whoami   - display site owner",
-      "  ls       - list directory contents",
-      "  cat      - read a file (e.g. 'cat maintenance.log')",
-      "  cd       - change directory",
-      "  find     - search mounted paths",
-      `  theme    - switch theme (${THEMES.join(" | ")})`,
-      "  clear    - clear terminal output",
+      "  intro     - open about & neko page",
+      "  projects  - open projects page",
+      "  quit      - return to home terminal",
+      `  theme     - switch theme (${THEMES.join(" | ")})`,
+      "  whoami    - display site owner",
+      "  ls        - list sections",
+      "  fish      - special delivery",
+      "  clear     - clear terminal output",
     ].join("\n"),
   status: () =>
-    "503 Service Unavailable — maintenance facade active. (Some hidden routes remain mounted.)",
+    "Site online — type 'intro' or 'projects' to explore.",
   whoami: () =>
     "Dipanshu Negi — IITM BS Data Science (Term 1) | Pauri Garhwal, Uttarakhand",
   date: () => new Date().toString(),
@@ -122,9 +123,12 @@ const COMMANDS = {
 
 function appendOutput(cmd, response) {
   if (!cliOutput) return;
+  cliOutput.innerHTML = "";
+  const promptLabel = cliForm?.querySelector("label")?.textContent || "guest@site:~$";
   const cmdLine = document.createElement("div");
   cmdLine.className = "cli-entry-cmd";
-  cmdLine.innerHTML = `<span class="prompt">guest@site:~$</span> `;
+  cmdLine.innerHTML = `<span class="prompt"></span> `;
+  cmdLine.querySelector(".prompt").textContent = promptLabel;
   cmdLine.appendChild(document.createTextNode(cmd));
 
   const resLine = document.createElement("div");
@@ -136,11 +140,38 @@ function appendOutput(cmd, response) {
 }
 
 if (cliForm && cliInput) {
+  const cmdHistory = [];
+  let historyIdx = 0;
+
+  const terminalBody = document.getElementById("terminal-body");
+  if (terminalBody) {
+    terminalBody.addEventListener("click", (event) => {
+      if (event.target.closest("a, button, input, form")) return;
+      if (window.getSelection()?.toString()) return;
+      cliInput.focus();
+    });
+  }
+
+  cliInput.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" && cmdHistory.length > 0) {
+      event.preventDefault();
+      historyIdx = Math.max(0, historyIdx - 1);
+      cliInput.value = cmdHistory[historyIdx] || "";
+    } else if (event.key === "ArrowDown" && cmdHistory.length > 0) {
+      event.preventDefault();
+      historyIdx = Math.min(cmdHistory.length, historyIdx + 1);
+      cliInput.value = historyIdx < cmdHistory.length ? cmdHistory[historyIdx] : "";
+    }
+  });
+
   cliForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const raw = cliInput.value.trim();
     cliInput.value = "";
     if (!raw) return;
+
+    cmdHistory.push(raw);
+    historyIdx = cmdHistory.length;
 
     const parts = raw.toLowerCase().split(/\s+/);
     const cmd = parts[0];
@@ -151,10 +182,22 @@ if (cliForm && cliInput) {
       return;
     }
 
+    if (cmd === "quit" || cmd === "close" || cmd === "exit" || cmd === "back" || cmd === "home") {
+      appendOutput(raw, "Returning to ~/home...");
+      window.location.href = "index.html";
+      return;
+    }
+
     if (cmd === "peek" || cmd === "intro" || cmd === "projects" || cmd === "admin") {
       const target = ROUTES[cmd];
       appendOutput(raw, `Opening ${target}...`);
       window.location.href = target;
+      return;
+    }
+
+    if ((cmd === "pet" || cmd === "feed" || cmd === "nap") && typeof window.triggerSiteCat === "function") {
+      window.triggerSiteCat(cmd);
+      appendOutput(raw, `neko.sh: ${cmd} executed!`);
       return;
     }
 
@@ -174,11 +217,7 @@ if (cliForm && cliInput) {
     }
 
     if (cmd === "ls" || cmd === "dir") {
-      if (arg && arg.includes("a")) {
-        appendOutput(raw, ".intro/   .projects/   .neko   README.md   maintenance.log");
-      } else {
-        appendOutput(raw, "README.md   maintenance.log");
-      }
+      appendOutput(raw, "intro/   projects/   neko   README.md");
       return;
     }
 
@@ -196,10 +235,11 @@ if (cliForm && cliInput) {
 
     if (cmd === "theme") {
       if (arg && setTheme(arg)) {
-        appendOutput(raw, `Switched phosphor theme to '${arg}'.`);
+        appendOutput(raw, `Switched theme to '${arg}'.`);
       } else if (!arg) {
-        themeToggle.click();
-        appendOutput(raw, `Switched phosphor theme to '${THEMES[themeIndex]}'.`);
+        themeIndex = (themeIndex + 1) % THEMES.length;
+        setTheme(THEMES[themeIndex]);
+        appendOutput(raw, `Switched theme to '${THEMES[themeIndex]}'.`);
       } else {
         appendOutput(raw, `Unknown theme '${arg}'. Try: ${THEMES.join(", ")}.`);
       }
@@ -228,8 +268,8 @@ if (catStage && catArt && catSpeech && purrCounter) {
       "   /\\_/\\   \n  ( o.o )  \n   > ^ <   \n  /  |  \\_ \n (___|____)",
       "   /\\_/\\   \n  ( -.- )  \n   > ^ <   \n  /  |  \\_ \n (___|____)",
     ],
-    pet: "   /\\_/\\   \n  ( ^.^ )  \n   > w <   \n  /  |  \\_ \n (___|____)",
-    feed: "   /\\_/\\   \n  ( >u< )  \n   > w <   \n  /  |  \\_ \n (___|____)",
+    pet: "   /\\_/\\   \n  ( ^.^ )  \n   > ^ <   \n  /  |  \\_ \n (___|____)",
+    feed: "   /\\_/\\   \n  ( ^o^ )  \n   > ^ <   \n  /  |  \\_ \n (___|____)",
     nap: "           \n   /\\_/\\   \n  ( -.- )  \n  (  _  )  \n (_______) ",
   };
 
@@ -301,6 +341,7 @@ if (catStage && catArt && catSpeech && purrCounter) {
   }
 
   catStage.addEventListener("click", () => triggerCat("pet"));
+  window.triggerSiteCat = triggerCat;
 
   actionBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
