@@ -232,8 +232,10 @@ if (footerRats) {
   let ratIdx = 0;
   footerRats.addEventListener("click", () => {
     ratIdx = (ratIdx + 1) % RAT_SPEECHES.length;
-    const msg = RAT_SPEECHES[ratIdx].padEnd(11, " ");
-    footerRats.textContent = `  __QQ                 QQ__\n~(_)_">   ${msg} <"_(_)~`;
+    const raw = RAT_SPEECHES[ratIdx];
+    const leftPad = Math.floor((16 - raw.length) / 2);
+    const msg = " ".repeat(leftPad) + raw + " ".repeat(16 - raw.length - leftPad);
+    footerRats.textContent = `  __QQ                    QQ__\n~(_)_"> ${msg} <"_(_)~`;
   });
 }
 
