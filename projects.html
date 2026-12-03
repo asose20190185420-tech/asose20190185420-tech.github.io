@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
 
   <main class="viewport">
-    <section class="terminal" aria-label="Projects terminal">
+    <section class="terminal" aria-label="Projects">
       <header class="terminal-bar">
         <div class="window-controls" aria-hidden="true">
           <span class="dot dot-red"></span>
@@ -23,10 +23,27 @@
           <span class="dot dot-green"></span>
         </div>
         <div class="terminal-title">dipanshu@site: ~/projects</div>
-        <span id="theme-label" class="theme-label">theme: green</span>
+        <select id="theme-select" class="theme-select" aria-label="Select theme">
+          <option value="green">theme: green</option>
+          <option value="amber">theme: amber</option>
+          <option value="cyan">theme: cyan</option>
+          <option value="monokai">theme: monokai</option>
+          <option value="catppuccin">theme: catppuccin</option>
+          <option value="dracula">theme: dracula</option>
+          <option value="nord">theme: nord</option>
+          <option value="gruvbox">theme: gruvbox</option>
+          <option value="light">theme: light</option>
+          <option value="latte">theme: latte</option>
+          <option value="paper">theme: paper</option>
+        </select>
       </header>
 
       <div class="terminal-body" id="terminal-body">
+        <nav class="terminal-nav" aria-label="Site navigation">
+          <a href="index.html" class="nav-link">~/home</a>
+          <a href="projects.html" class="nav-link is-active">~/projects</a>
+        </nav>
+
         <div class="intro-header">
           <div>
             <h1 class="intro-name">Projects</h1>
@@ -41,7 +58,7 @@
           <article class="edu-card">
             <div class="edu-badge">WEB // LIVE</div>
             <h2 class="edu-title">asose20190185420-tech.github.io</h2>
-            <p class="edu-meta">A retro terminal personal site with interactive CLI navigation, themes, and a neko widget.</p>
+            <p class="edu-meta">A retro terminal personal site with themes, an interactive neko widget, and a fun CLI.</p>
           </article>
           <article class="edu-card">
             <div class="edu-badge">ACADEMICS // TERM 1</div>
@@ -52,13 +69,9 @@
 
         <div class="log-block">
           <p class="out intro-bio">
-            More builds will be mounted here as Term 1 rolls on. Check my GitHub for upcoming repos.
+            More builds will be added here as Term 1 rolls on. Check my GitHub for upcoming repos.
           </p>
         </div>
-
-        <p class="cmd-hints">
-          type: <code>quit</code> / <code>close</code> &middot; <code>intro</code> &middot; <code>theme &lt;name&gt;</code> &middot; <code>help</code>
-        </p>
 
         <div id="cli-output" class="cli-output" aria-live="polite"></div>
 
@@ -68,7 +81,7 @@
             id="cli-input"
             class="cli-input"
             type="text"
-            placeholder="type 'quit', 'intro', or 'help'..."
+            placeholder="optional terminal: 'help', 'fish', 'quit'..."
             spellcheck="false"
             aria-label="Terminal command input"
           />
@@ -79,10 +92,12 @@
     <footer class="footer">
       <span>&copy; <span id="year"></span> Dipanshu Negi</span>
       <span class="sep">::</span>
+      <a href="index.html">home</a>
+      <span class="sep">::</span>
       <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
     </footer>
   </main>
 
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>

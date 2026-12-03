@@ -10,6 +10,7 @@ const WORKER_URL = (window.VAULT_CONFIG?.workerUrl || "").replace(/\/+$/, "");
 const body = document.body;
 const themeToggle = document.getElementById("theme-toggle");
 const themeLabel = document.getElementById("theme-label");
+const themeSelect = document.getElementById("theme-select");
 const cliForm = document.getElementById("cli-form");
 const cliInput = document.getElementById("cli-input");
 const cliOutput = document.getElementById("cli-output");
@@ -30,6 +31,9 @@ function setTheme(name) {
   if (themeLabel) {
     themeLabel.textContent = `theme: ${name}`;
   }
+  if (themeSelect) {
+    themeSelect.value = name;
+  }
   try {
     localStorage.setItem(THEME_STORAGE_KEY, name);
   } catch {
@@ -49,6 +53,12 @@ if (themeToggle) {
   themeToggle.addEventListener("click", () => {
     themeIndex = (themeIndex + 1) % THEMES.length;
     setTheme(THEMES[themeIndex]);
+  });
+}
+
+if (themeSelect) {
+  themeSelect.addEventListener("change", () => {
+    setTheme(themeSelect.value);
   });
 }
 

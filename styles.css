@@ -236,15 +236,55 @@ body {
 }
 
 .theme-btn,
-.theme-label {
-  background: transparent;
+.theme-label,
+.theme-select {
+  background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 2px 8px;
+  padding: 3px 8px;
   font-family: inherit;
   font-size: 11px;
   white-space: nowrap;
+}
+
+.theme-select {
+  cursor: pointer;
+  outline: none;
+}
+
+.theme-select:hover,
+.theme-select:focus-visible {
+  border-color: var(--accent);
+}
+
+.terminal-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.nav-link {
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--btn-bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-bottom-style: solid;
 }
 
 .theme-btn {

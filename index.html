@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dipanshu Negi // Terminal</title>
-  <meta name="description" content="Dipanshu Negi — personal terminal site." />
+  <title>Dipanshu Negi</title>
+  <meta name="description" content="Dipanshu Negi — IIT Madras BS Data Science student, jack of all trades, and cat person." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
 
   <main class="viewport">
-    <section class="terminal" aria-label="Main terminal">
+    <section class="terminal" aria-label="Dipanshu Negi personal site">
       <header class="terminal-bar">
         <div class="window-controls" aria-hidden="true">
           <span class="dot dot-red"></span>
@@ -23,15 +23,141 @@
           <span class="dot dot-green"></span>
         </div>
         <div class="terminal-title">dipanshu@site: ~</div>
-        <span id="theme-label" class="theme-label">theme: green</span>
+        <select id="theme-select" class="theme-select" aria-label="Select theme">
+          <option value="green">theme: green</option>
+          <option value="amber">theme: amber</option>
+          <option value="cyan">theme: cyan</option>
+          <option value="monokai">theme: monokai</option>
+          <option value="catppuccin">theme: catppuccin</option>
+          <option value="dracula">theme: dracula</option>
+          <option value="nord">theme: nord</option>
+          <option value="gruvbox">theme: gruvbox</option>
+          <option value="light">theme: light</option>
+          <option value="latte">theme: latte</option>
+          <option value="paper">theme: paper</option>
+        </select>
       </header>
 
       <div class="terminal-body" id="terminal-body">
-        <div class="home-hero">
-          <h1 class="intro-name">Dipanshu Negi</h1>
-          <p class="intro-role">IITM BS Data Science (Term 1) &middot; Pauri Garhwal, Uttarakhand</p>
-          <p class="cmd-hints">
-            type: <code>intro</code> &middot; <code>projects</code> &middot; <code>help</code> &middot; <code>theme &lt;name&gt;</code> &middot; <code>fish</code>
+        <nav class="terminal-nav" aria-label="Site navigation">
+          <a href="index.html" class="nav-link is-active">~/home</a>
+          <a href="projects.html" class="nav-link">~/projects</a>
+        </nav>
+
+        <div class="intro-header">
+          <div>
+            <h1 class="intro-name">Dipanshu Negi</h1>
+            <p class="intro-role">IITM BS Data Science (Term 1) // Jack of All Trades, Master of Some</p>
+          </div>
+          <a class="text-link" href="https://github.com/asose20190185420-tech" target="_blank" rel="noopener noreferrer">
+            github/@asose20190185420-tech &nearr;
+          </a>
+        </div>
+
+        <!-- Neofetch-style Mascot + Specs Grid -->
+        <div class="neofetch-grid">
+          <div class="cat-card" id="cat-card">
+            <div class="cat-card-header">
+              <span class="cat-label">~/pet/neko.sh</span>
+              <span class="purr-counter" id="purr-counter">purrs: 0</span>
+            </div>
+            <button type="button" class="cat-stage" id="cat-stage" aria-label="Click to pet the cat">
+              <span class="cat-fx" id="cat-fx" aria-hidden="true"></span>
+              <pre class="cat-art" id="cat-art">   /\_/\   
+  ( o.o )  
+   &gt; ^ &lt;   
+  /  |  \_ 
+ (___|____)</pre>
+              <span class="cat-speech" id="cat-speech">pspsps... click me!</span>
+            </button>
+            <div class="cat-actions">
+              <button type="button" class="mini-btn" data-cat-action="pet">pet</button>
+              <button type="button" class="mini-btn" data-cat-action="feed">feed</button>
+              <button type="button" class="mini-btn" data-cat-action="nap">nap</button>
+            </div>
+          </div>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>Name</dt>
+              <dd>Dipanshu Negi</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Born</dt>
+              <dd id="dob-value">2010 <span class="redacted-tag">[redacted]</span></dd>
+            </div>
+            <div class="spec-row">
+              <dt>Origin</dt>
+              <dd>Pauri Garhwal, Uttarakhand</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Current</dt>
+              <dd>IIT Madras — BS in Data Science (Term 1)</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Alma Mater</dt>
+              <dd id="school-value">Class of 2026 (12th, 2025–26) <span class="redacted-tag">[redacted]</span></dd>
+            </div>
+            <div class="spec-row">
+              <dt>Class</dt>
+              <dd>Jack of all trades, master of some</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Alignment</dt>
+              <dd>Certified Cat Person <span class="accent">(=^･ω･^=)</span></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="log-block">
+          <p class="out intro-bio">
+            Hey! I'm <strong>Dipanshu Negi</strong>, originally from the hills of <strong>Pauri Garhwal, Uttarakhand</strong>. I just completed <strong>Class 12 (2025–26)</strong> in Delhi and recently started <strong>Term 1</strong> of the <strong>IIT Madras BS in Data Science</strong>. I like learning a bit of everything, diving deep into what clicks, and building cool things along the way — preferably with a cat nearby.
+          </p>
+        </div>
+
+        <div class="intro-section">
+          <p class="section-label">Education</p>
+          <div class="edu-grid">
+            <article class="edu-card">
+              <div class="edu-badge">CURRENT // TERM 1</div>
+              <h2 class="edu-title">IIT Madras — BS in Data Science</h2>
+              <p class="edu-meta">Started 2026 • Data Science &amp; Applications</p>
+            </article>
+            <article class="edu-card">
+              <div class="edu-badge">PASSED OUT // 2026</div>
+              <h2 class="edu-title">High School — Class of 2026</h2>
+              <p class="edu-meta" id="school-edu-meta">12th Grade (2025–26) • School details hidden (enter visitor code below)</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="intro-section">
+          <p class="section-label">Traits</p>
+          <ul class="tag-list">
+            <li class="tag">Data Science</li>
+            <li class="tag">Python</li>
+            <li class="tag">Web Dev</li>
+            <li class="tag">Jack of All Trades</li>
+            <li class="tag">Pauri Garhwal</li>
+            <li class="tag">Cat Person</li>
+          </ul>
+        </div>
+
+        <div class="intro-section">
+          <p class="section-label">Visitor Unlock</p>
+          <form id="visitor-unlock-form" class="unlock-box" autocomplete="off">
+            <input
+              id="visitor-code-input"
+              class="unlock-input"
+              type="text"
+              placeholder="Enter single-use visitor code (e.g. VIS-XXXX-XXXX-XXXX)"
+              spellcheck="false"
+              aria-label="Safe visitor code"
+            />
+            <button type="submit" class="peek-btn">unlock</button>
+          </form>
+          <p id="unlock-status" class="unlock-status" aria-live="polite">
+            Private details (exact DOB &amp; full school address) are encrypted by default.
           </p>
         </div>
 
@@ -43,7 +169,7 @@
             id="cli-input"
             class="cli-input"
             type="text"
-            placeholder="type 'help' + Enter..."
+            placeholder="optional terminal: 'help', 'fish', 'pet'..."
             spellcheck="false"
             aria-label="Terminal command input"
           />
@@ -54,10 +180,14 @@
     <footer class="footer">
       <span>&copy; <span id="year"></span> Dipanshu Negi</span>
       <span class="sep">::</span>
+      <a href="admin.html">admin</a>
+      <span class="sep">::</span>
       <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
     </footer>
   </main>
 
-  <script src="script.js?v=11"></script>
+  <script src="config.js?v=8"></script>
+  <script src="vault.js?v=8"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>
