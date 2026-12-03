@@ -180,39 +180,75 @@
       });
     });
 
-    const resizeHandle = win.querySelector(".win-resize-handle");
-    if (resizeHandle) {
-      resizeHandle.addEventListener("pointerdown", (e) => {
+    const EDGES = ["n", "s", "e", "w", "nw", "ne", "sw", "se"];
+    EDGES.forEach((dir) => {
+      const edge = document.createElement("div");
+      edge.className = `win-edge win-edge-${dir}`;
+      edge.setAttribute("aria-hidden", "true");
+      win.appendChild(edge);
+
+      edge.addEventListener("pointerdown", (e) => {
         if (window.innerWidth <= 680 || e.button !== 0) return;
         if (win.classList.contains("is-maximized")) return;
         clearSnap(win);
         e.preventDefault();
         e.stopPropagation();
+        window.getSelection()?.removeAllRanges();
+        document.body.classList.add("is-desktop-dragging");
+
         const rect = win.getBoundingClientRect();
         const startX = e.clientX;
         const startY = e.clientY;
         const startW = rect.width;
         const startH = rect.height;
-        resizeHandle.setPointerCapture(e.pointerId);
+        const baseDx = Number(win.dataset.dx || 0);
+        const baseDy = Number(win.dataset.dy || 0);
+        edge.setPointerCapture(e.pointerId);
 
         const onMove = (ev) => {
-          const nextW = Math.max(300, Math.min(window.innerWidth * 0.96, startW + (ev.clientX - startX)));
-          const nextH = Math.max(220, Math.min(window.innerHeight - 64, startH + (ev.clientY - startY)));
+          const deltaX = ev.clientX - startX;
+          const deltaY = ev.clientY - startY;
+          let nextW = startW;
+          let nextH = startH;
+          let nextDx = baseDx;
+          let nextDy = baseDy;
+
+          if (dir.includes("e")) {
+            nextW = Math.max(300, Math.min(window.innerWidth * 0.96, startW + deltaX));
+            nextDx = baseDx + (nextW - startW) / 2;
+          } else if (dir.includes("w")) {
+            nextW = Math.max(300, Math.min(window.innerWidth * 0.96, startW - deltaX));
+            nextDx = baseDx - (nextW - startW) / 2;
+          }
+
+          if (dir.includes("s")) {
+            nextH = Math.max(220, Math.min(window.innerHeight - 64, startH + deltaY));
+            nextDy = baseDy + (nextH - startH) / 2;
+          } else if (dir.includes("n")) {
+            nextH = Math.max(220, Math.min(window.innerHeight - 64, startH - deltaY));
+            nextDy = baseDy - (nextH - startH) / 2;
+          }
+
           win.style.maxWidth = "none";
           win.style.maxHeight = "none";
           win.style.width = `${Math.round(nextW)}px`;
           win.style.height = `${Math.round(nextH)}px`;
+          win.dataset.dx = String(nextDx);
+          win.dataset.dy = String(nextDy);
+          win.style.transform = `translate3d(${Math.round(nextDx)}px, ${Math.round(nextDy)}px, 0)`;
         };
+
         const onUp = () => {
-          resizeHandle.removeEventListener("pointermove", onMove);
-          resizeHandle.removeEventListener("pointerup", onUp);
-          resizeHandle.removeEventListener("pointercancel", onUp);
+          document.body.classList.remove("is-desktop-dragging");
+          edge.removeEventListener("pointermove", onMove);
+          edge.removeEventListener("pointerup", onUp);
+          edge.removeEventListener("pointercancel", onUp);
         };
-        resizeHandle.addEventListener("pointermove", onMove);
-        resizeHandle.addEventListener("pointerup", onUp);
-        resizeHandle.addEventListener("pointercancel", onUp);
+        edge.addEventListener("pointermove", onMove);
+        edge.addEventListener("pointerup", onUp);
+        edge.addEventListener("pointercancel", onUp);
       });
-    }
+    });
   });
 
   taskbarBtns.forEach((btn) => {
