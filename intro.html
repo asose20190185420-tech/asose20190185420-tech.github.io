@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>asose20190185420-tech // intro</title>
+  <meta name="description" content="Introduction page for asose20190185420-tech." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="green">
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <main class="viewport">
+    <section class="terminal" aria-label="Introduction terminal">
+      <header class="terminal-bar">
+        <div class="window-controls" aria-hidden="true">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <div class="terminal-title">guest@asose20190185420-tech.github.io: ~/intro</div>
+        <button id="theme-toggle" class="theme-btn" type="button" title="Cycle terminal phosphor theme">
+          theme: green
+        </button>
+      </header>
+
+      <div class="terminal-body">
+        <div class="intro-header">
+          <div>
+            <p class="intro-kicker"><span class="prompt">$</span> whoami --verbose</p>
+            <h1 class="intro-name">asose20190185420-tech</h1>
+            <p class="intro-role">Developer // Tinkerer // Builder</p>
+          </div>
+          <a href="index.html" class="peek-btn peek-btn-secondary">&larr; cd ..</a>
+        </div>
+
+        <div class="log-block">
+          <p><span class="prompt">$</span> <span class="cmd">cat about.txt</span></p>
+          <p class="out intro-bio">
+            Hey there! Welcome to my corner of the web. While the full site is still under construction, here's a quick peek at what I'm about — I enjoy building software, exploring new tech, and turning ideas into working code.
+          </p>
+        </div>
+
+        <div class="intro-section">
+          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">ls ./interests</span></p>
+          <ul class="tag-list">
+            <li class="tag">Web Development</li>
+            <li class="tag">Python</li>
+            <li class="tag">Systems &amp; CLI</li>
+            <li class="tag">Open Source</li>
+            <li class="tag">Problem Solving</li>
+          </ul>
+        </div>
+
+        <div class="intro-section">
+          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">cat links.txt</span></p>
+          <div class="link-row">
+            <a class="peek-btn" href="https://github.com/asose20190185420-tech" target="_blank" rel="noopener noreferrer">
+              github/@asose20190185420-tech &nearr;
+            </a>
+            <a class="peek-btn peek-btn-secondary" href="index.html">
+              &larr; back to maintenance
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>&copy; <span id="year"></span> asose20190185420-tech</span>
+      <span class="sep">::</span>
+      <a href="index.html">status</a>
+      <span class="sep">::</span>
+      <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
