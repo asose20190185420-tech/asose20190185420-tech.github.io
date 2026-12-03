@@ -127,7 +127,7 @@ if (osClock) {
 }
 
 const terminalWin = document.querySelector(".terminal");
-if (terminalWin) {
+if (terminalWin && !document.body.classList.contains("os-mode")) {
   let winX = 0;
   let winY = 0;
   const applyWinPos = () => {
@@ -342,9 +342,11 @@ if (cliForm && cliInput) {
   const acPopup = document.getElementById("cli-ac-popup");
   const CMD_META = [
     { name: "help", desc: "list available commands" },
-    { name: "home", desc: "go to home page" },
-    { name: "projects", desc: "open projects page" },
-    { name: "quit", desc: "return to home" },
+    { name: "home", desc: "focus home window" },
+    { name: "projects", desc: "open projects window" },
+    { name: "notepad", desc: "open notes.txt" },
+    { name: "calc", desc: "open calculator" },
+    { name: "cats", desc: "open cat image gallery" },
     { name: "theme", desc: "switch color theme", hasArg: true },
     { name: "pet", desc: "pet neko.sh" },
     { name: "feed", desc: "feed neko.sh" },
@@ -507,6 +509,12 @@ if (cliForm && cliInput) {
 
     if (cmd === "clear") {
       cliOutput.innerHTML = "";
+      return;
+    }
+
+    if ((cmd === "home" || cmd === "projects" || cmd === "notepad" || cmd === "calc" || cmd === "cats") && typeof window.openOsApp === "function") {
+      window.openOsApp(cmd);
+      appendOutput(raw, `Opened ${cmd}.app`);
       return;
     }
 

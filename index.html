@@ -3,51 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dipanshu Negi // CATT_BOOM</title>
+  <title>Dipanshu Negi // CATT_BOOM OS</title>
   <meta name="description" content="Dipanshu Negi (CATT_BOOM) — zero thoughts, maximum bandwidth." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
-<body data-theme="amber">
+<body class="os-mode" data-theme="amber">
   <div class="crt-overlay" aria-hidden="true"></div>
 
-  <main class="viewport">
-    <section class="terminal" aria-label="Dipanshu Negi personal site">
+  <main class="os-desktop" id="os-desktop">
+    <!-- 1. Home / Profile & Terminal Window -->
+    <section class="os-window terminal is-focused" id="win-home" data-app="home" aria-label="Home terminal window">
       <header class="terminal-bar">
         <div class="window-controls">
-          <button type="button" class="dot dot-red" data-win="reset" title="Clear terminal" aria-label="Clear terminal"></button>
-          <button type="button" class="dot dot-yellow" data-win="minimize" title="Minimize window" aria-label="Minimize window"></button>
-          <button type="button" class="dot dot-green" data-win="maximize" title="Maximize window" aria-label="Maximize window"></button>
+          <button type="button" class="dot dot-red" data-win-action="close" title="Close window" aria-label="Close window"></button>
+          <button type="button" class="dot dot-yellow" data-win-action="minimize" title="Minimize to taskbar" aria-label="Minimize window"></button>
+          <button type="button" class="dot dot-green" data-win-action="maximize" title="Maximize / Restore" aria-label="Maximize window"></button>
         </div>
         <div class="terminal-title">CATT_BOOM@os: ~</div>
-        <div class="theme-controls">
-          <span id="os-clock" class="os-clock" aria-hidden="true"></span>
-          <button id="theme-mode-btn" class="theme-mode-btn" type="button" title="Switch to light theme" aria-label="Toggle light or dark theme">&#9728;</button>
-          <select id="theme-select" class="theme-select" aria-label="Select theme">
-            <option value="green">theme: green</option>
-            <option value="amber">theme: amber</option>
-            <option value="cyan">theme: cyan</option>
-            <option value="monokai">theme: monokai</option>
-            <option value="catppuccin">theme: catppuccin</option>
-            <option value="dracula">theme: dracula</option>
-            <option value="nord">theme: nord</option>
-            <option value="gruvbox">theme: gruvbox</option>
-            <option value="light">theme: light</option>
-            <option value="latte">theme: latte</option>
-            <option value="paper">theme: paper</option>
-          </select>
-        </div>
+        <span class="tray-hide-sm muted" style="font-size:11px;">home.app</span>
       </header>
 
       <div class="terminal-body" id="terminal-body">
-        <nav class="terminal-nav" aria-label="Site navigation">
-          <a href="index.html" class="nav-link is-active">~/home</a>
-          <a href="projects.html" class="nav-link">~/projects</a>
-        </nav>
-
         <div class="intro-header">
           <div>
             <h1 class="intro-name">Dipanshu Negi</h1>
@@ -58,7 +38,6 @@
           </a>
         </div>
 
-        <!-- Neofetch-style Mascot + Specs Grid -->
         <div class="neofetch-grid">
           <div class="cat-card" id="cat-card">
             <div class="cat-card-header">
@@ -173,12 +152,12 @@
         <div class="cli-form-wrap">
           <div id="cli-ac-popup" class="cli-ac-popup" role="listbox" aria-label="Command suggestions"></div>
           <form id="cli-form" class="cli-form" autocomplete="off">
-            <label for="cli-input" class="prompt">guest@site:~$</label>
+            <label for="cli-input" class="prompt">guest@os:~$</label>
             <input
               id="cli-input"
               class="cli-input"
               type="text"
-              placeholder="Tab to autocomplete · 'help', 'fish', 'theme'..."
+              placeholder="Tab to autocomplete · 'help', 'fish', 'cats', 'calc', 'notepad'..."
               spellcheck="false"
               aria-label="Terminal command input"
               aria-autocomplete="list"
@@ -186,25 +165,192 @@
             />
           </form>
         </div>
+
+        <footer class="footer">
+          <span>&copy; <span id="year"></span> Dipanshu Negi</span>
+          <span class="sep">::</span>
+          <a href="admin.html">admin</a>
+          <span class="sep">::</span>
+          <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
+        </footer>
       </div>
-      <div class="win-resize-handle" id="win-resize-handle" aria-hidden="true"></div>
+      <div class="win-resize-handle" aria-hidden="true"></div>
     </section>
 
-    <div class="footer-wrap">
-      <pre class="footer-rats" id="footer-rats" title="squeak!">  __QQ                    QQ__
-~(_)_"&gt;     *squeak*     &lt;"_(_)~</pre>
-      <footer class="footer">
-        <span>&copy; <span id="year"></span> Dipanshu Negi</span>
-        <span class="sep">::</span>
-        <a href="admin.html">admin</a>
-        <span class="sep">::</span>
-        <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
-      </footer>
-    </div>
+    <!-- 2. Projects Window -->
+    <section class="os-window os-window-lg is-hidden" id="win-projects" data-app="projects" aria-label="Projects window">
+      <header class="terminal-bar">
+        <div class="window-controls">
+          <button type="button" class="dot dot-red" data-win-action="close" title="Close window" aria-label="Close window"></button>
+          <button type="button" class="dot dot-yellow" data-win-action="minimize" title="Minimize to taskbar" aria-label="Minimize window"></button>
+          <button type="button" class="dot dot-green" data-win-action="maximize" title="Maximize / Restore" aria-label="Maximize window"></button>
+        </div>
+        <div class="terminal-title">CATT_BOOM@os: ~/projects</div>
+        <span class="tray-hide-sm muted" style="font-size:11px;">projects.app</span>
+      </header>
+      <div class="terminal-body">
+        <div class="intro-header">
+          <div>
+            <h2 class="intro-name">Projects</h2>
+            <p class="intro-role">Experiments, tools, and things built along the way</p>
+          </div>
+          <a class="text-link" href="https://github.com/asose20190185420-tech" target="_blank" rel="noopener noreferrer">
+            github/@asose20190185420-tech &nearr;
+          </a>
+        </div>
+        <div class="edu-grid">
+          <article class="edu-card">
+            <div class="edu-badge">WEB // LIVE</div>
+            <h3 class="edu-title">CATT_BOOM OS (Personal Site)</h3>
+            <p class="edu-meta">Interactive desktop OS in vanilla HTML/CSS/JS with movable windows, themes, neko.sh, and cat gallery.</p>
+          </article>
+          <article class="edu-card">
+            <div class="edu-badge">ACADEMICS // TERM 1</div>
+            <h3 class="edu-title">IITM BS Data Science Notes</h3>
+            <p class="edu-meta">Python, math, statistics, and computational thinking experiments from Term 1.</p>
+          </article>
+        </div>
+      </div>
+      <div class="win-resize-handle" aria-hidden="true"></div>
+    </section>
+
+    <!-- 3. Notepad Window -->
+    <section class="os-window os-window-md is-hidden" id="win-notepad" data-app="notepad" aria-label="Notepad window">
+      <header class="terminal-bar">
+        <div class="window-controls">
+          <button type="button" class="dot dot-red" data-win-action="close" title="Close window" aria-label="Close window"></button>
+          <button type="button" class="dot dot-yellow" data-win-action="minimize" title="Minimize to taskbar" aria-label="Minimize window"></button>
+          <button type="button" class="dot dot-green" data-win-action="maximize" title="Maximize / Restore" aria-label="Maximize window"></button>
+        </div>
+        <div class="terminal-title">notes.txt — Notepad</div>
+        <span class="tray-hide-sm muted" style="font-size:11px;">autosaved</span>
+      </header>
+      <div class="terminal-body">
+        <div class="notepad-toolbar">
+          <span class="notepad-stats" id="notepad-stats">0 chars · 1 line</span>
+          <div class="notepad-actions">
+            <button type="button" class="mini-btn" id="notepad-clear">clear</button>
+            <button type="button" class="mini-btn" id="notepad-download">save .txt</button>
+          </div>
+        </div>
+        <textarea id="notepad-area" class="notepad-area" placeholder="write notes here... (auto-saved locally)" spellcheck="false"></textarea>
+      </div>
+      <div class="win-resize-handle" aria-hidden="true"></div>
+    </section>
+
+    <!-- 4. Calculator Window -->
+    <section class="os-window os-window-sm is-hidden" id="win-calc" data-app="calc" aria-label="Calculator window">
+      <header class="terminal-bar">
+        <div class="window-controls">
+          <button type="button" class="dot dot-red" data-win-action="close" title="Close window" aria-label="Close window"></button>
+          <button type="button" class="dot dot-yellow" data-win-action="minimize" title="Minimize to taskbar" aria-label="Minimize window"></button>
+          <button type="button" class="dot dot-green" data-win-action="maximize" title="Maximize / Restore" aria-label="Maximize window"></button>
+        </div>
+        <div class="terminal-title">calc.app</div>
+        <span class="tray-hide-sm muted" style="font-size:11px;">std</span>
+      </header>
+      <div class="terminal-body">
+        <div class="calc-display">
+          <div class="calc-expr" id="calc-expr"></div>
+          <div class="calc-val" id="calc-val">0</div>
+        </div>
+        <div class="calc-grid" id="calc-grid">
+          <button type="button" class="calc-btn is-op" data-calc="C">C</button>
+          <button type="button" class="calc-btn is-op" data-calc="DEL">⌫</button>
+          <button type="button" class="calc-btn is-op" data-calc="%">%</button>
+          <button type="button" class="calc-btn is-op" data-calc="/">÷</button>
+          <button type="button" class="calc-btn" data-calc="7">7</button>
+          <button type="button" class="calc-btn" data-calc="8">8</button>
+          <button type="button" class="calc-btn" data-calc="9">9</button>
+          <button type="button" class="calc-btn is-op" data-calc="*">×</button>
+          <button type="button" class="calc-btn" data-calc="4">4</button>
+          <button type="button" class="calc-btn" data-calc="5">5</button>
+          <button type="button" class="calc-btn" data-calc="6">6</button>
+          <button type="button" class="calc-btn is-op" data-calc="-">−</button>
+          <button type="button" class="calc-btn" data-calc="1">1</button>
+          <button type="button" class="calc-btn" data-calc="2">2</button>
+          <button type="button" class="calc-btn" data-calc="3">3</button>
+          <button type="button" class="calc-btn is-op" data-calc="+">+</button>
+          <button type="button" class="calc-btn is-wide" data-calc="0">0</button>
+          <button type="button" class="calc-btn" data-calc=".">.</button>
+          <button type="button" class="calc-btn is-eq" data-calc="=">=</button>
+        </div>
+      </div>
+      <div class="win-resize-handle" aria-hidden="true"></div>
+    </section>
+
+    <!-- 5. Cat Gallery & Image Viewer Window -->
+    <section class="os-window os-window-lg is-hidden" id="win-cats" data-app="cats" aria-label="Cat image gallery window">
+      <header class="terminal-bar">
+        <div class="window-controls">
+          <button type="button" class="dot dot-red" data-win-action="close" title="Close window" aria-label="Close window"></button>
+          <button type="button" class="dot dot-yellow" data-win-action="minimize" title="Minimize to taskbar" aria-label="Minimize window"></button>
+          <button type="button" class="dot dot-green" data-win-action="maximize" title="Maximize / Restore" aria-label="Maximize window"></button>
+        </div>
+        <div class="terminal-title">~/Assets/Images/Cats — Gallery</div>
+        <span class="tray-hide-sm muted" id="cats-count" style="font-size:11px;">10 photos</span>
+      </header>
+      <div class="terminal-body">
+        <div class="gallery-grid" id="cats-grid"></div>
+        <div class="viewer-wrap" id="cats-viewer">
+          <div class="viewer-bar">
+            <button type="button" class="mini-btn" id="viewer-back">&larr; grid</button>
+            <span id="viewer-name">cat.jpg</span>
+            <div class="viewer-btns">
+              <button type="button" class="mini-btn" id="viewer-prev">&larr; prev</button>
+              <button type="button" class="mini-btn" id="viewer-next">next &rarr;</button>
+              <button type="button" class="mini-btn" id="viewer-zoom-out">-</button>
+              <button type="button" class="mini-btn" id="viewer-zoom-fit">fit</button>
+              <button type="button" class="mini-btn" id="viewer-zoom-in">+</button>
+            </div>
+          </div>
+          <div class="viewer-stage">
+            <img id="viewer-img" src="" alt="Cat photo" />
+          </div>
+        </div>
+      </div>
+      <div class="win-resize-handle" aria-hidden="true"></div>
+    </section>
   </main>
+
+  <!-- OS Taskbar -->
+  <nav class="os-taskbar" aria-label="OS Taskbar">
+    <div class="taskbar-left">
+      <span class="os-brand">CATT_OS</span>
+      <button type="button" class="taskbar-btn is-active" data-taskbar-app="home">~/home</button>
+      <button type="button" class="taskbar-btn" data-taskbar-app="projects">~/projects</button>
+      <button type="button" class="taskbar-btn" data-taskbar-app="notepad">notepad</button>
+      <button type="button" class="taskbar-btn" data-taskbar-app="calc">calc</button>
+      <button type="button" class="taskbar-btn" data-taskbar-app="cats">cats</button>
+    </div>
+    <div class="taskbar-tray">
+      <span class="tray-pill tray-hide-sm" title="Wi-Fi: Connected">
+        <svg class="tray-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+          <line x1="12" y1="20" x2="12.01" y2="20" />
+        </svg>
+        <span>wifi</span>
+      </span>
+      <span class="tray-pill tray-hide-sm" id="os-battery" title="Battery status">
+        <svg class="tray-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="7" width="16" height="10" rx="2" />
+          <line x1="22" y1="11" x2="22" y2="13" />
+          <rect x="4.5" y="9.5" width="9" height="5" fill="currentColor" stroke="none" />
+        </svg>
+        <span id="os-battery-pct">98%</span>
+      </span>
+      <div class="theme-controls">
+        <button id="theme-mode-btn" class="theme-mode-btn" type="button" title="Switch to light theme" aria-label="Toggle light or dark theme">&#9728;</button>
+        <select id="theme-select" class="theme-select" aria-label="Select theme"></select>
+      </div>
+      <span id="os-clock" class="tray-pill">00:00</span>
+    </div>
+  </nav>
 
   <script src="config.js?v=8"></script>
   <script src="vault.js?v=8"></script>
-  <script src="script.js?v=17"></script>
+  <script src="script.js?v=18"></script>
+  <script src="os.js?v=18"></script>
 </body>
 </html>
