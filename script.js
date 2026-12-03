@@ -1,4 +1,4 @@
-const THEMES = ["green", "amber", "cyan"];
+const THEMES = ["green", "amber", "cyan", "monokai", "catppuccin", "dracula", "nord", "gruvbox"];
 const THEME_STORAGE_KEY = "site-terminal-theme";
 const PURR_STORAGE_KEY = "site-cat-purrs";
 const USED_CODES_KEY = "site-used-visitor-codes";
@@ -55,6 +55,16 @@ const MINI_CAT = [
   "  > ^ <",
 ].join("\n");
 
+const FISH_TRUCK = [
+  "    ____________________________________",
+  "   |  ><>   <><   ><>   ><>   <><   ><> |_______",
+  "   |    <><   ><>   TUNA EXPRESS  ><>   | /\\_/\\ \\",
+  "   |  ><>   ><>   ><>   ><>   <><   ><> |( ^.^ )|",
+  "   |____________________________________|_______|",
+  "     (O)(O)                      (O)(O)    (O)",
+  "  *beep beep* emergency fish delivery for neko!",
+].join("\n");
+
 const ROUTES = {
   peek: "intro.html",
   intro: "intro.html",
@@ -77,6 +87,7 @@ const FILES = {
     "[WARN] /projects.html is still mounted",
     "[HINT] run 'cd .intro' or 'cd .projects' to enter",
   ].join("\n"),
+  ".neko": FISH_TRUCK,
 };
 
 const COMMANDS = {
@@ -90,7 +101,7 @@ const COMMANDS = {
       "  cat      - read a file (e.g. 'cat maintenance.log')",
       "  cd       - change directory",
       "  find     - search mounted paths",
-      "  theme    - cycle phosphor color (green | amber | cyan)",
+      `  theme    - switch theme (${THEMES.join(" | ")})`,
       "  clear    - clear terminal output",
     ].join("\n"),
   status: () =>
@@ -102,6 +113,11 @@ const COMMANDS = {
   cat: () => MINI_CAT,
   meow: () => MINI_CAT,
   pspsps: () => MINI_CAT,
+  fish: () => FISH_TRUCK,
+  tuna: () => FISH_TRUCK,
+  truck: () => FISH_TRUCK,
+  semitruck: () => FISH_TRUCK,
+  delivery: () => FISH_TRUCK,
 };
 
 function appendOutput(cmd, response) {
@@ -185,7 +201,7 @@ if (cliForm && cliInput) {
         themeToggle.click();
         appendOutput(raw, `Switched phosphor theme to '${THEMES[themeIndex]}'.`);
       } else {
-        appendOutput(raw, `Unknown theme '${arg}'. Try: green, amber, cyan.`);
+        appendOutput(raw, `Unknown theme '${arg}'. Try: ${THEMES.join(", ")}.`);
       }
       return;
     }
@@ -202,22 +218,29 @@ if (cliForm && cliInput) {
 // --- Interactive Cat Widget (intro.html) ---
 const catStage = document.getElementById("cat-stage");
 const catArt = document.getElementById("cat-art");
+const catFx = document.getElementById("cat-fx");
 const catSpeech = document.getElementById("cat-speech");
 const purrCounter = document.getElementById("purr-counter");
 
 if (catStage && catArt && catSpeech && purrCounter) {
   const CAT_POSES = {
     idle: [
-      "  /\\_/\\  \n ( o.o ) \n  > ^ <  \n /|   |\\ \n(_|   |_)",
-      "  /\\_/\\  \n ( -.- ) \n  > ^ <  \n /|   |\\ \n(_|   |_)",
+      "   /\\_/\\   \n  ( o.o )  \n   > ^ <   \n  /  |  \\_ \n (___|____)",
+      "   /\\_/\\   \n  ( -.- )  \n   > ^ <   \n  /  |  \\_ \n (___|____)",
     ],
-    pet: "  /\\_/\\  \n ( ^ω^ ) ♡\n  > ^ <  \n /|   |\\ \n(_|   |_)",
-    feed: "  /\\_/\\  \n ( ≧◡≦ ) 🐟\n  > ω <  \n /|   |\\ \n(_|   |_)",
-    nap: "  /\\_/\\  zZ\n ( -.- ) z\n  > ^ <  \n /|   |\\ \n(___.___)",
+    pet: "   /\\_/\\   \n  ( ^.^ )  \n   > w <   \n  /  |  \\_ \n (___|____)",
+    feed: "   /\\_/\\   \n  ( >u< )  \n   > w <   \n  /  |  \\_ \n (___|____)",
+    nap: "           \n   /\\_/\\   \n  ( -.- )  \n  (  _  )  \n (_______) ",
+  };
+
+  const CAT_FX = {
+    pet: "♥",
+    feed: "><>",
+    nap: "zZ",
   };
 
   const SPEECHES = {
-    pet: ["prrrrrr~ ♡", "mrrp! *happy tail*", "nya~ more pets!", "*purrs loudly*"],
+    pet: ["prrrrrr~ <3", "mrrp! *happy tail*", "nya~ more pets!", "*purrs loudly*"],
     feed: ["*nom nom* tuna!", "10/10 snack", "meow! thanks hooman"],
     nap: ["zzz... dreaming of fish", "*curls into a loaf*", "do not disturb... zzz"],
   };
@@ -232,13 +255,24 @@ if (catStage && catArt && catSpeech && purrCounter) {
 
   let idleTimer = null;
   let blinkIdx = 0;
+  const actionBtns = document.querySelectorAll("[data-cat-action]");
+
+  function setActiveBtn(action) {
+    actionBtns.forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.catAction === action);
+    });
+  }
 
   function triggerCat(action) {
     const lines = SPEECHES[action] || SPEECHES.pet;
     const line = lines[Math.floor(Math.random() * lines.length)];
 
     catArt.textContent = CAT_POSES[action] || CAT_POSES.pet;
+    if (catFx) {
+      catFx.textContent = CAT_FX[action] || "";
+    }
     catSpeech.textContent = line;
+    setActiveBtn(action);
 
     if (action === "pet" || action === "feed") {
       purrs += 1;
@@ -258,13 +292,17 @@ if (catStage && catArt && catSpeech && purrCounter) {
     if (action !== "nap") {
       idleTimer = setTimeout(() => {
         catArt.textContent = CAT_POSES.idle[0];
+        if (catFx) {
+          catFx.textContent = "";
+        }
+        setActiveBtn("");
       }, 2400);
     }
   }
 
   catStage.addEventListener("click", () => triggerCat("pet"));
 
-  document.querySelectorAll("[data-cat-action]").forEach((btn) => {
+  actionBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       triggerCat(btn.dataset.catAction);
     });
