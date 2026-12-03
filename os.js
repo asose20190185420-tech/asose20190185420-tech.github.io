@@ -194,7 +194,7 @@
         e.preventDefault();
         e.stopPropagation();
         window.getSelection()?.removeAllRanges();
-        document.body.classList.add("is-desktop-dragging");
+        document.body.classList.add("is-desktop-dragging", `is-resizing-${dir}`);
 
         const rect = win.getBoundingClientRect();
         const startX = e.clientX;
@@ -239,7 +239,7 @@
         };
 
         const onUp = () => {
-          document.body.classList.remove("is-desktop-dragging");
+          document.body.classList.remove("is-desktop-dragging", `is-resizing-${dir}`);
           edge.removeEventListener("pointermove", onMove);
           edge.removeEventListener("pointerup", onUp);
           edge.removeEventListener("pointercancel", onUp);
