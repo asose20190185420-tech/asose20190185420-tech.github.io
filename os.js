@@ -289,6 +289,85 @@
 
   syncTaskbar();
 
+  // --- Desktop Icons & Rubber-Band Selection Box ---
+  const desktopIcons = Array.from(document.querySelectorAll(".desktop-icon"));
+  const selectionBox = document.getElementById("desktop-selection-box");
+
+  const clearIconSelection = () => {
+    desktopIcons.forEach((ic) => ic.classList.remove("is-selected"));
+  };
+
+  desktopIcons.forEach((icon) => {
+    icon.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!e.ctrlKey && !e.metaKey) clearIconSelection();
+      icon.classList.toggle("is-selected", true);
+    });
+    icon.addEventListener("dblclick", (e) => {
+      e.stopPropagation();
+      openApp(icon.dataset.desktopApp);
+    });
+  });
+
+  if (selectionBox) {
+    desktop.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest(".os-window, .desktop-icon, .os-taskbar, .os-start-menu")) return;
+
+      clearIconSelection();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let dragging = false;
+
+      desktop.setPointerCapture(e.pointerId);
+
+      const onMove = (ev) => {
+        const dx = Math.abs(ev.clientX - startX);
+        const dy = Math.abs(ev.clientY - startY);
+        if (!dragging && (dx > 4 || dy > 4)) {
+          dragging = true;
+          selectionBox.classList.add("is-active");
+        }
+        if (!dragging) return;
+
+        const left = Math.min(startX, ev.clientX);
+        const top = Math.min(startY, ev.clientY);
+        const width = Math.abs(ev.clientX - startX);
+        const height = Math.abs(ev.clientY - startY);
+
+        Object.assign(selectionBox.style, {
+          left: `${left}px`,
+          top: `${top}px`,
+          width: `${width}px`,
+          height: `${height}px`,
+        });
+
+        const boxRect = { left, top, right: left + width, bottom: top + height };
+        desktopIcons.forEach((icon) => {
+          const r = icon.getBoundingClientRect();
+          const intersects = !(
+            r.right < boxRect.left ||
+            r.left > boxRect.right ||
+            r.bottom < boxRect.top ||
+            r.top > boxRect.bottom
+          );
+          icon.classList.toggle("is-selected", intersects);
+        });
+      };
+
+      const onUp = () => {
+        selectionBox.classList.remove("is-active");
+        desktop.removeEventListener("pointermove", onMove);
+        desktop.removeEventListener("pointerup", onUp);
+        desktop.removeEventListener("pointercancel", onUp);
+      };
+
+      desktop.addEventListener("pointermove", onMove);
+      desktop.addEventListener("pointerup", onUp);
+      desktop.addEventListener("pointercancel", onUp);
+    });
+  }
+
   // --- Battery Status ---
   const batteryPct = document.getElementById("os-battery-pct");
   const batteryEl = document.getElementById("os-battery");

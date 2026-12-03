@@ -9,13 +9,37 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body class="os-mode" data-theme="amber">
   <div class="crt-overlay" aria-hidden="true"></div>
 
   <main class="os-desktop" id="os-desktop">
     <div id="os-snap-preview" class="os-snap-preview" aria-hidden="true"></div>
+    <div id="desktop-selection-box" class="desktop-selection-box" aria-hidden="true"></div>
+
+    <div class="desktop-icons" id="desktop-icons" aria-label="Desktop shortcuts">
+      <button type="button" class="desktop-icon" data-desktop-app="home">
+        <span class="desktop-icon-glyph">~</span>
+        <span class="desktop-icon-label">home.app</span>
+      </button>
+      <button type="button" class="desktop-icon" data-desktop-app="projects">
+        <span class="desktop-icon-glyph">&gt;_</span>
+        <span class="desktop-icon-label">projects</span>
+      </button>
+      <button type="button" class="desktop-icon" data-desktop-app="notepad">
+        <span class="desktop-icon-glyph">txt</span>
+        <span class="desktop-icon-label">notes.txt</span>
+      </button>
+      <button type="button" class="desktop-icon" data-desktop-app="calc">
+        <span class="desktop-icon-glyph">+=</span>
+        <span class="desktop-icon-label">calc.app</span>
+      </button>
+      <button type="button" class="desktop-icon" data-desktop-app="cats">
+        <span class="desktop-icon-glyph">:3</span>
+        <span class="desktop-icon-label">cats/</span>
+      </button>
+    </div>
     <!-- 1. Home / Profile & Terminal Window -->
     <section class="os-window terminal is-focused" id="win-home" data-app="home" aria-label="Home terminal window">
       <header class="terminal-bar">
@@ -361,6 +385,6 @@
   <script src="config.js?v=8"></script>
   <script src="vault.js?v=8"></script>
   <script src="script.js?v=18"></script>
-  <script src="os.js?v=20"></script>
+  <script src="os.js?v=21"></script>
 </body>
 </html>
