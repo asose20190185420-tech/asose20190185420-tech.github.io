@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#080c10" />
+  <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#00ff9c" stroke-width="3" />
+  <!-- Cute terminal cat silhouette -->
+  <path
+    d="M17 26 L17 14 L26 21 Q32 19 38 21 L47 14 L47 26 Q51 32 49 40 Q46 49 32 49 Q18 49 15 40 Q13 32 17 26 Z"
+    fill="none"
+    stroke="#00ff9c"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <circle cx="25" cy="33" r="2.6" fill="#00ff9c" />
+  <circle cx="39" cy="33" r="2.6" fill="#00ff9c" />
+  <path d="M29 39 L32 41.5 L35 39" fill="none" stroke="#00ff9c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
