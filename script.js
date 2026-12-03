@@ -44,30 +44,54 @@ if (themeToggle) {
   });
 }
 
-// --- Maintenance CLI ---
+// --- Hidden-Route Maintenance CLI ---
 const MINI_CAT = [
   "  /\\_/\\",
-  " ( ^.^ )  meow! ~♡",
+  " ( ^.^ )  meow~ try 'ls -a' or 'cd .intro'",
   "  > ^ <",
 ].join("\n");
+
+const ROUTES = {
+  peek: "intro.html",
+  intro: "intro.html",
+  ".intro": "intro.html",
+  "intro.html": "intro.html",
+  projects: "projects.html",
+  ".projects": "projects.html",
+  "projects.html": "projects.html",
+};
+
+const FILES = {
+  "readme.md":
+    "Dipanshu Negi's corner of the web.\nLooks under maintenance from the outside. Try 'ls -a' or 'cat maintenance.log'.",
+  "maintenance.log": [
+    "[INFO] 503 facade active on /",
+    "[WARN] /intro.html is still mounted",
+    "[WARN] /projects.html is still mounted",
+    "[HINT] run 'cd .intro' or 'cd .projects' to enter",
+  ].join("\n"),
+};
 
 const COMMANDS = {
   help: () =>
     [
       "Available commands:",
       "  help     - show this message",
-      "  peek     - open Dipanshu's introduction page",
-      "  pspsps   - summon the terminal cat",
       "  status   - check maintenance status",
       "  whoami   - display site owner",
+      "  ls       - list directory contents",
+      "  cat      - read a file (e.g. 'cat maintenance.log')",
+      "  cd       - change directory",
+      "  find     - search mounted paths",
       "  theme    - cycle phosphor color (green | amber | cyan)",
       "  clear    - clear terminal output",
     ].join("\n"),
-  status: () => "503 Service Unavailable — scheduled maintenance in progress.",
+  status: () =>
+    "503 Service Unavailable — maintenance facade active. (Some hidden routes remain mounted.)",
   whoami: () =>
     "Dipanshu Negi — IITM BS Data Science (Term 1) | Pauri Garhwal, Uttarakhand",
-  ls: () => "index.html  intro.html  styles.css  script.js  README.md",
   date: () => new Date().toString(),
+  find: () => "./index.html\n./intro.html\n./projects.html",
   cat: () => MINI_CAT,
   meow: () => MINI_CAT,
   pspsps: () => MINI_CAT,
@@ -95,16 +119,56 @@ if (cliForm && cliInput) {
     cliInput.value = "";
     if (!raw) return;
 
-    const [cmd, arg] = raw.toLowerCase().split(/\s+/);
+    const parts = raw.toLowerCase().split(/\s+/);
+    const cmd = parts[0];
+    const arg = parts[1];
 
     if (cmd === "clear") {
       cliOutput.innerHTML = "";
       return;
     }
 
-    if (cmd === "peek" || cmd === "intro") {
-      appendOutput(raw, "Opening intro.html...");
-      window.location.href = "intro.html";
+    // Direct route shortcuts
+    if (cmd === "peek" || cmd === "intro" || cmd === "projects") {
+      const target = ROUTES[cmd];
+      appendOutput(raw, `Opening ${target}...`);
+      window.location.href = target;
+      return;
+    }
+
+    if (cmd === "cd" || cmd === "open") {
+      if (!arg) {
+        appendOutput(raw, `usage: ${cmd} <directory>`);
+        return;
+      }
+      const target = ROUTES[arg.replace(/\/$/, "")];
+      if (target) {
+        appendOutput(raw, `Mounting ${target}...`);
+        window.location.href = target;
+      } else {
+        appendOutput(raw, `${cmd}: ${arg}: No such file or directory`);
+      }
+      return;
+    }
+
+    if (cmd === "ls" || cmd === "dir") {
+      if (arg && arg.includes("a")) {
+        appendOutput(raw, ".intro/   .projects/   .neko   README.md   maintenance.log");
+      } else {
+        appendOutput(raw, "README.md   maintenance.log");
+      }
+      return;
+    }
+
+    if (cmd === "cat" && arg) {
+      if (FILES[arg]) {
+        appendOutput(raw, FILES[arg]);
+      } else if (ROUTES[arg]) {
+        appendOutput(raw, `Opening ${ROUTES[arg]}...`);
+        window.location.href = ROUTES[arg];
+      } else {
+        appendOutput(raw, `cat: ${arg}: No such file`);
+      }
       return;
     }
 
