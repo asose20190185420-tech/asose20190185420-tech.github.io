@@ -831,7 +831,7 @@
     catsGrid.innerHTML = CAT_IMAGES.map(
       (file, i) =>
         `<button type="button" class="gallery-thumb" data-cat-idx="${i}" title="${file}">` +
-        `<img src="Assets/Images/Cats/${file}" alt="Cat ${i + 1}" loading="lazy" />` +
+        `<img src="Assets/Images/Cats/thumbs/${file}" alt="Cat ${i + 1}" loading="lazy" decoding="async" />` +
         `</button>`
     ).join("");
 
