@@ -16,9 +16,16 @@
 }
 
 :root[data-theme="amber"] {
-  --accent: #ffb86c;
-  --accent-dim: rgba(255, 184, 108, 0.14);
-  --accent-glow: rgba(255, 184, 108, 0.35);
+  --bg: #13110f;
+  --surface: #1b1815;
+  --surface-bar: #231f1b;
+  --border: #362f28;
+  --text: #ede5dc;
+  --muted: #9b8f82;
+  --accent: #f59e0b;
+  --accent-dim: rgba(245, 158, 11, 0.15);
+  --accent-glow: rgba(245, 158, 11, 0.3);
+  --warn: #fb923c;
 }
 
 :root[data-theme="cyan"] {

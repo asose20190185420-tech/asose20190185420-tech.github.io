@@ -1,4 +1,4 @@
-const DARK_THEMES = ["green", "amber", "cyan", "monokai", "catppuccin", "dracula", "nord", "gruvbox"];
+const DARK_THEMES = ["amber", "green", "cyan", "monokai", "catppuccin", "dracula", "nord", "gruvbox"];
 const LIGHT_THEMES_LIST = ["light", "latte", "paper"];
 const THEMES = [...DARK_THEMES, ...LIGHT_THEMES_LIST];
 const THEME_STORAGE_KEY = "site-terminal-theme";
@@ -21,7 +21,7 @@ const cliInput = document.getElementById("cli-input");
 const cliOutput = document.getElementById("cli-output");
 const yearEl = document.getElementById("year");
 
-let lastDarkTheme = "green";
+let lastDarkTheme = "amber";
 let lastLightTheme = "light";
 
 if (yearEl) {
@@ -77,7 +77,7 @@ try {
   } else if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
     setTheme("light");
   } else {
-    setTheme("green");
+    setTheme("amber");
   }
 } catch {
   // Ignore storage errors.
@@ -606,8 +606,8 @@ if (catStage && catArt && catSpeech && purrCounter) {
   };
 
   const SPEECHES = {
-    pet: ["prrrrrr~ <3", "mrrp! *happy tail*", "nya~ more pets!", "*purrs loudly*"],
-    feed: ["*nom nom* tuna!", "10/10 snack", "meow! thanks hooman"],
+    pet: ["prrrrrr~ <3", "zero thoughts, max bandwidth", "nya~ more pets!", "*purrs loudly*"],
+    feed: ["*nom nom* tuna!", "10/10 snack", "barely compiled, fully fed"],
     nap: ["zzz... dreaming of fish", "*curls into a loaf*", "do not disturb... zzz"],
   };
 
