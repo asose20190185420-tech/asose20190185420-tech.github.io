@@ -1,5 +1,6 @@
 const THEMES = ["green", "amber", "cyan"];
 const THEME_STORAGE_KEY = "site-terminal-theme";
+const PURR_STORAGE_KEY = "site-cat-purrs";
 let themeIndex = 0;
 
 const body = document.body;
@@ -43,21 +44,33 @@ if (themeToggle) {
   });
 }
 
+// --- Maintenance CLI ---
+const MINI_CAT = [
+  "  /\\_/\\",
+  " ( ^.^ )  meow! ~♡",
+  "  > ^ <",
+].join("\n");
+
 const COMMANDS = {
   help: () =>
     [
       "Available commands:",
       "  help     - show this message",
-      "  peek     - open introduction page",
+      "  peek     - open Dipanshu's introduction page",
+      "  pspsps   - summon the terminal cat",
       "  status   - check maintenance status",
       "  whoami   - display site owner",
       "  theme    - cycle phosphor color (green | amber | cyan)",
       "  clear    - clear terminal output",
     ].join("\n"),
   status: () => "503 Service Unavailable — scheduled maintenance in progress.",
-  whoami: () => "asose20190185420-tech (https://github.com/asose20190185420-tech)",
+  whoami: () =>
+    "Dipanshu Negi — IITM BS Data Science (Term 1) | Pauri Garhwal, Uttarakhand",
   ls: () => "index.html  intro.html  styles.css  script.js  README.md",
   date: () => new Date().toString(),
+  cat: () => MINI_CAT,
+  meow: () => MINI_CAT,
+  pspsps: () => MINI_CAT,
 };
 
 function appendOutput(cmd, response) {
@@ -114,4 +127,84 @@ if (cliForm && cliInput) {
 
     appendOutput(raw, response);
   });
+}
+
+// --- Interactive Cat Widget (intro.html) ---
+const catStage = document.getElementById("cat-stage");
+const catArt = document.getElementById("cat-art");
+const catSpeech = document.getElementById("cat-speech");
+const purrCounter = document.getElementById("purr-counter");
+
+if (catStage && catArt && catSpeech && purrCounter) {
+  const CAT_POSES = {
+    idle: [
+      "  /\\_/\\  \n ( o.o ) \n  > ^ <  \n /|   |\\ \n(_|   |_)",
+      "  /\\_/\\  \n ( -.- ) \n  > ^ <  \n /|   |\\ \n(_|   |_)",
+    ],
+    pet: "  /\\_/\\  \n ( ^ω^ ) ♡\n  > ^ <  \n /|   |\\ \n(_|   |_)",
+    feed: "  /\\_/\\  \n ( ≧◡≦ ) 🐟\n  > ω <  \n /|   |\\ \n(_|   |_)",
+    nap: "  /\\_/\\  zZ\n ( -.- ) z\n  > ^ <  \n /|   |\\ \n(___.___)",
+  };
+
+  const SPEECHES = {
+    pet: ["prrrrrr~ ♡", "mrrp! *happy tail*", "nya~ more pets!", "*purrs loudly*"],
+    feed: ["*nom nom* tuna!", "10/10 snack", "meow! thanks hooman"],
+    nap: ["zzz... dreaming of fish", "*curls into a loaf*", "do not disturb... zzz"],
+  };
+
+  let purrs = 0;
+  try {
+    purrs = Number(localStorage.getItem(PURR_STORAGE_KEY)) || 0;
+  } catch {
+    purrs = 0;
+  }
+  purrCounter.textContent = `purrs: ${purrs}`;
+
+  let idleTimer = null;
+  let blinkIdx = 0;
+
+  function triggerCat(action) {
+    const lines = SPEECHES[action] || SPEECHES.pet;
+    const line = lines[Math.floor(Math.random() * lines.length)];
+
+    catArt.textContent = CAT_POSES[action] || CAT_POSES.pet;
+    catSpeech.textContent = line;
+
+    if (action === "pet" || action === "feed") {
+      purrs += 1;
+      purrCounter.textContent = `purrs: ${purrs}`;
+      try {
+        localStorage.setItem(PURR_STORAGE_KEY, String(purrs));
+      } catch {
+        // Ignore storage errors.
+      }
+    }
+
+    catStage.classList.remove("is-purring");
+    void catStage.offsetWidth;
+    catStage.classList.add("is-purring");
+
+    clearTimeout(idleTimer);
+    if (action !== "nap") {
+      idleTimer = setTimeout(() => {
+        catArt.textContent = CAT_POSES.idle[0];
+      }, 2400);
+    }
+  }
+
+  catStage.addEventListener("click", () => triggerCat("pet"));
+
+  document.querySelectorAll("[data-cat-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      triggerCat(btn.dataset.catAction);
+    });
+  });
+
+  // Subtle idle blink every few seconds when awake
+  setInterval(() => {
+    if (catArt.textContent === CAT_POSES.idle[0] || catArt.textContent === CAT_POSES.idle[1]) {
+      blinkIdx = (blinkIdx + 1) % 2;
+      catArt.textContent = CAT_POSES.idle[blinkIdx];
+    }
+  }, 2600);
 }

@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>asose20190185420-tech // intro</title>
-  <meta name="description" content="Introduction page for asose20190185420-tech." />
+  <title>Dipanshu Negi // intro</title>
+  <meta name="description" content="Dipanshu Negi — IIT Madras BS Data Science student, jack of all trades, and cat person." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
 
   <main class="viewport">
-    <section class="terminal" aria-label="Introduction terminal">
+    <section class="terminal terminal-wide" aria-label="Introduction terminal">
       <header class="terminal-bar">
         <div class="window-controls" aria-hidden="true">
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
         </div>
-        <div class="terminal-title">guest@asose20190185420-tech.github.io: ~/intro</div>
+        <div class="terminal-title">dipanshu@asose20190185420-tech.github.io: ~/intro</div>
         <button id="theme-toggle" class="theme-btn" type="button" title="Cycle terminal phosphor theme">
           theme: green
         </button>
@@ -30,28 +30,99 @@
       <div class="terminal-body">
         <div class="intro-header">
           <div>
-            <p class="intro-kicker"><span class="prompt">$</span> whoami --verbose</p>
-            <h1 class="intro-name">asose20190185420-tech</h1>
-            <p class="intro-role">Developer // Tinkerer // Builder</p>
+            <p class="intro-kicker"><span class="prompt">$</span> neofetch --user dipanshu</p>
+            <h1 class="intro-name">Dipanshu Negi</h1>
+            <p class="intro-role">IITM BS Data Science (Term 1) // Jack of All Trades, Master of Some</p>
           </div>
           <a href="index.html" class="peek-btn peek-btn-secondary">&larr; cd ..</a>
+        </div>
+
+        <!-- Neofetch-style Mascot + Specs Grid -->
+        <div class="neofetch-grid">
+          <div class="cat-card" id="cat-card">
+            <div class="cat-card-header">
+              <span class="cat-label">~/pet/neko.sh</span>
+              <span class="purr-counter" id="purr-counter">purrs: 0</span>
+            </div>
+            <button type="button" class="cat-stage" id="cat-stage" aria-label="Click to pet the cat">
+              <pre class="cat-art" id="cat-art">  /\_/\  
+ ( o.o ) 
+  &gt; ^ &lt;  
+ /|   |\ 
+(_|   |_)</pre>
+              <span class="cat-speech" id="cat-speech">pspsps... click me!</span>
+            </button>
+            <div class="cat-actions">
+              <button type="button" class="mini-btn" data-cat-action="pet">pet</button>
+              <button type="button" class="mini-btn" data-cat-action="feed">feed</button>
+              <button type="button" class="mini-btn" data-cat-action="nap">nap</button>
+            </div>
+          </div>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>Name</dt>
+              <dd>Dipanshu Negi</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Born</dt>
+              <dd>02 Jan 2010</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Origin</dt>
+              <dd>Pauri Garhwal, Uttarakhand</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Current</dt>
+              <dd>IIT Madras — BS in Data Science (Term 1, just started)</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Alma Mater</dt>
+              <dd>Dr. B.R. Ambedkar SOSE, Surajmal Vihar (Class of 2026)</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Class</dt>
+              <dd>Jack of all trades, master of some</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Alignment</dt>
+              <dd>Certified Cat Person <span class="accent">(=^･ω･^=)</span></dd>
+            </div>
+          </dl>
         </div>
 
         <div class="log-block">
           <p><span class="prompt">$</span> <span class="cmd">cat about.txt</span></p>
           <p class="out intro-bio">
-            Hey there! Welcome to my corner of the web. While the full site is still under construction, here's a quick peek at what I'm about — I enjoy building software, exploring new tech, and turning ideas into working code.
+            Hey! I'm <strong>Dipanshu Negi</strong>, originally from the hills of <strong>Pauri Garhwal, Uttarakhand</strong>. I just graduated from <strong>Dr. B.R. Ambedkar SOSE</strong> in Delhi and recently started <strong>Term 1</strong> of the <strong>IIT Madras BS in Data Science</strong>. I like learning a bit of everything, diving deep into what clicks, and building cool things along the way — preferably with a cat nearby.
           </p>
         </div>
 
         <div class="intro-section">
-          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">ls ./interests</span></p>
+          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">ls -l ./education</span></p>
+          <div class="edu-grid">
+            <article class="edu-card">
+              <div class="edu-badge">CURRENT // TERM 1</div>
+              <h2 class="edu-title">IIT Madras — BS in Data Science</h2>
+              <p class="edu-meta">Started 2026 • Data Science &amp; Applications</p>
+            </article>
+            <article class="edu-card">
+              <div class="edu-badge">PASSED OUT // 2026</div>
+              <h2 class="edu-title">Dr. B.R. Ambedkar SOSE</h2>
+              <p class="edu-meta">Near Gate No. 4, Yamuna Sports Complex, Surajmal Vihar, HE-21, Delhi - 110082</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="intro-section">
+          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">ls ./traits</span></p>
           <ul class="tag-list">
-            <li class="tag">Web Development</li>
+            <li class="tag">Data Science</li>
             <li class="tag">Python</li>
-            <li class="tag">Systems &amp; CLI</li>
-            <li class="tag">Open Source</li>
-            <li class="tag">Problem Solving</li>
+            <li class="tag">Web Dev</li>
+            <li class="tag">Jack of All Trades</li>
+            <li class="tag">Pauri Garhwal</li>
+            <li class="tag">Cat Person</li>
           </ul>
         </div>
 
@@ -70,7 +141,7 @@
     </section>
 
     <footer class="footer">
-      <span>&copy; <span id="year"></span> asose20190185420-tech</span>
+      <span>&copy; <span id="year"></span> Dipanshu Negi</span>
       <span class="sep">::</span>
       <a href="index.html">status</a>
       <span class="sep">::</span>
@@ -78,6 +149,6 @@
     </footer>
   </main>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
