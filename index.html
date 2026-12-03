@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -170,31 +170,41 @@
 
         <div id="cli-output" class="cli-output" aria-live="polite"></div>
 
-        <form id="cli-form" class="cli-form" autocomplete="off">
-          <label for="cli-input" class="prompt">guest@site:~$</label>
-          <input
-            id="cli-input"
-            class="cli-input"
-            type="text"
-            placeholder="Tab to autocomplete · 'help', 'fish', 'theme'..."
-            spellcheck="false"
-            aria-label="Terminal command input"
-          />
-        </form>
+        <div class="cli-form-wrap">
+          <div id="cli-ac-popup" class="cli-ac-popup" role="listbox" aria-label="Command suggestions"></div>
+          <form id="cli-form" class="cli-form" autocomplete="off">
+            <label for="cli-input" class="prompt">guest@site:~$</label>
+            <input
+              id="cli-input"
+              class="cli-input"
+              type="text"
+              placeholder="Tab to autocomplete · 'help', 'fish', 'theme'..."
+              spellcheck="false"
+              aria-label="Terminal command input"
+              aria-autocomplete="list"
+              aria-controls="cli-ac-popup"
+            />
+          </form>
+        </div>
       </div>
+      <div class="win-resize-handle" id="win-resize-handle" aria-hidden="true"></div>
     </section>
 
-    <footer class="footer">
-      <span>&copy; <span id="year"></span> Dipanshu Negi</span>
-      <span class="sep">::</span>
-      <a href="admin.html">admin</a>
-      <span class="sep">::</span>
-      <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
-    </footer>
+    <div class="footer-wrap">
+      <pre class="footer-rats" id="footer-rats" title="squeak!">  __QQ                 QQ__
+~(_)_"&gt;    *squeak*   &lt;"_(_)~</pre>
+      <footer class="footer">
+        <span>&copy; <span id="year"></span> Dipanshu Negi</span>
+        <span class="sep">::</span>
+        <a href="admin.html">admin</a>
+        <span class="sep">::</span>
+        <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
+      </footer>
+    </div>
   </main>
 
   <script src="config.js?v=8"></script>
   <script src="vault.js?v=8"></script>
-  <script src="script.js?v=14"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>

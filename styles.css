@@ -198,8 +198,14 @@ body {
 }
 
 .terminal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: min(94vw, 860px);
+  min-width: min(320px, 100%);
+  min-height: 220px;
+  max-height: 92vh;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -215,6 +221,30 @@ body {
   padding: 10px 14px;
   background: var(--surface-bar);
   border-bottom: 1px solid var(--border);
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.terminal-bar.is-dragging {
+  cursor: grabbing;
+}
+
+.win-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  z-index: 5;
+  opacity: 0.45;
+  background: linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 62%, transparent 62%, transparent 78%, var(--muted) 78%, var(--muted) 90%, transparent 90%);
+  transition: opacity 0.15s ease;
+}
+
+.win-resize-handle:hover {
+  opacity: 0.95;
 }
 
 .window-controls {
@@ -422,6 +452,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: clamp(14px, 2.2vw, 18px);
+  flex: 1;
+  overflow-y: auto;
 }
 
 .ascii-banner {
@@ -1045,6 +1077,66 @@ a:hover {
   font-size: clamp(10.5px, 2.4vw, 13px);
 }
 
+.cli-form-wrap {
+  position: relative;
+}
+
+.cli-ac-popup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  background: var(--surface-bar);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px var(--shadow);
+  max-height: 210px;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+  padding: 4px;
+}
+
+.cli-ac-popup.is-open {
+  display: flex;
+}
+
+.cli-ac-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cli-ac-item:hover,
+.cli-ac-item.is-selected {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.cli-ac-name {
+  font-weight: 700;
+}
+
+.cli-ac-desc {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cli-form {
   display: flex;
   align-items: center;
@@ -1070,6 +1162,28 @@ a:hover {
   opacity: 0.7;
 }
 
+.footer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.footer-rats {
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.15;
+  color: var(--muted);
+  white-space: pre;
+  user-select: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.footer-rats:hover {
+  color: var(--accent);
+}
+
 .footer {
   display: flex;
   align-items: center;
@@ -1080,6 +1194,16 @@ a:hover {
 
 .sep {
   opacity: 0.5;
+}
+
+@media (max-width: 680px) {
+  .win-resize-handle {
+    display: none;
+  }
+
+  .terminal-bar {
+    cursor: default;
+  }
 }
 
 @media (max-width: 480px) {

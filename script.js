@@ -1,4 +1,6 @@
-const THEMES = ["green", "amber", "cyan", "monokai", "catppuccin", "dracula", "nord", "gruvbox", "light", "latte", "paper"];
+const DARK_THEMES = ["green", "amber", "cyan", "monokai", "catppuccin", "dracula", "nord", "gruvbox"];
+const LIGHT_THEMES_LIST = ["light", "latte", "paper"];
+const THEMES = [...DARK_THEMES, ...LIGHT_THEMES_LIST];
 const THEME_STORAGE_KEY = "site-terminal-theme";
 const PURR_STORAGE_KEY = "site-cat-purrs";
 const USED_CODES_KEY = "site-used-visitor-codes";
@@ -7,7 +9,7 @@ let themeIndex = 0;
 
 const WORKER_URL = (window.VAULT_CONFIG?.workerUrl || "").replace(/\/+$/, "");
 
-const LIGHT_THEMES = new Set(["light", "latte", "paper"]);
+const LIGHT_THEMES = new Set(LIGHT_THEMES_LIST);
 const body = document.body;
 const rootEl = document.documentElement;
 const themeToggle = document.getElementById("theme-toggle");
@@ -47,6 +49,13 @@ function setTheme(name) {
     themeLabel.textContent = `theme: ${name}`;
   }
   if (themeSelect) {
+    const list = isLight ? LIGHT_THEMES_LIST : DARK_THEMES;
+    const currentOpts = Array.from(themeSelect.options).map((o) => o.value);
+    if (currentOpts.length !== list.length || currentOpts[0] !== list[0]) {
+      themeSelect.innerHTML = list
+        .map((t) => `<option value="${t}">theme: ${t}</option>`)
+        .join("");
+    }
     themeSelect.value = name;
   }
   if (themeModeBtn) {
@@ -67,6 +76,8 @@ try {
     setTheme(savedTheme);
   } else if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
     setTheme("light");
+  } else {
+    setTheme("green");
   }
 } catch {
   // Ignore storage errors.
@@ -117,6 +128,12 @@ if (osClock) {
 
 const terminalWin = document.querySelector(".terminal");
 if (terminalWin) {
+  let winX = 0;
+  let winY = 0;
+  const applyWinPos = () => {
+    terminalWin.style.transform = winX || winY ? `translate3d(${winX}px, ${winY}px, 0)` : "";
+  };
+
   document.querySelectorAll("[data-win]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const action = btn.dataset.win;
@@ -125,11 +142,98 @@ if (terminalWin) {
       } else if (action === "maximize") {
         terminalWin.classList.remove("is-minimized");
         terminalWin.classList.toggle("is-maximized");
+        winX = 0;
+        winY = 0;
+        terminalWin.style.width = "";
+        terminalWin.style.height = "";
+        applyWinPos();
       } else if (action === "reset") {
         terminalWin.classList.remove("is-minimized", "is-maximized");
+        winX = 0;
+        winY = 0;
+        terminalWin.style.width = "";
+        terminalWin.style.height = "";
+        applyWinPos();
         if (cliOutput) cliOutput.innerHTML = "";
       }
     });
+  });
+
+  const bar = terminalWin.querySelector(".terminal-bar");
+  if (bar) {
+    bar.addEventListener("dblclick", (e) => {
+      if (e.target.closest("button, select, input, a")) return;
+      terminalWin.classList.remove("is-minimized");
+      terminalWin.classList.toggle("is-maximized");
+      winX = 0;
+      winY = 0;
+      applyWinPos();
+    });
+
+    bar.addEventListener("pointerdown", (e) => {
+      if (window.innerWidth <= 680 || e.button !== 0) return;
+      if (e.target.closest("button, select, option, input, a")) return;
+      const startX = e.clientX - winX;
+      const startY = e.clientY - winY;
+      bar.classList.add("is-dragging");
+      bar.setPointerCapture(e.pointerId);
+
+      const onMove = (ev) => {
+        winX = ev.clientX - startX;
+        winY = ev.clientY - startY;
+        applyWinPos();
+      };
+      const onUp = () => {
+        bar.classList.remove("is-dragging");
+        bar.removeEventListener("pointermove", onMove);
+        bar.removeEventListener("pointerup", onUp);
+        bar.removeEventListener("pointercancel", onUp);
+      };
+      bar.addEventListener("pointermove", onMove);
+      bar.addEventListener("pointerup", onUp);
+      bar.addEventListener("pointercancel", onUp);
+    });
+  }
+
+  const resizeHandle = document.getElementById("win-resize-handle");
+  if (resizeHandle) {
+    resizeHandle.addEventListener("pointerdown", (e) => {
+      if (window.innerWidth <= 680 || e.button !== 0) return;
+      e.preventDefault();
+      const rect = terminalWin.getBoundingClientRect();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = rect.width;
+      const startH = rect.height;
+      resizeHandle.setPointerCapture(e.pointerId);
+
+      const onMove = (ev) => {
+        const nextW = Math.max(340, Math.min(window.innerWidth * 0.96, startW + (ev.clientX - startX)));
+        const nextH = Math.max(240, Math.min(window.innerHeight * 0.92, startH + (ev.clientY - startY)));
+        terminalWin.style.maxWidth = "none";
+        terminalWin.style.width = `${Math.round(nextW)}px`;
+        terminalWin.style.height = `${Math.round(nextH)}px`;
+      };
+      const onUp = () => {
+        resizeHandle.removeEventListener("pointermove", onMove);
+        resizeHandle.removeEventListener("pointerup", onUp);
+        resizeHandle.removeEventListener("pointercancel", onUp);
+      };
+      resizeHandle.addEventListener("pointermove", onMove);
+      resizeHandle.addEventListener("pointerup", onUp);
+      resizeHandle.addEventListener("pointercancel", onUp);
+    });
+  }
+}
+
+const footerRats = document.getElementById("footer-rats");
+if (footerRats) {
+  const RAT_SPEECHES = ["*squeak!*", "*sniff sniff*", "*nibbles cheese*", "*scurries*"];
+  let ratIdx = 0;
+  footerRats.addEventListener("click", () => {
+    ratIdx = (ratIdx + 1) % RAT_SPEECHES.length;
+    const msg = RAT_SPEECHES[ratIdx].padEnd(11, " ");
+    footerRats.textContent = `  __QQ                 QQ__\n~(_)_">   ${msg} <"_(_)~`;
   });
 }
 
@@ -233,60 +337,144 @@ if (cliForm && cliInput) {
     });
   }
 
-  const ALL_COMMANDS = [
-    "help", "intro", "home", "projects", "admin", "quit", "close",
-    "theme", "whoami", "status", "ls", "cat", "cd", "open",
-    "pet", "feed", "nap", "fish", "tuna", "truck", "meow", "date", "clear",
+  const acPopup = document.getElementById("cli-ac-popup");
+  const CMD_META = [
+    { name: "help", desc: "list available commands" },
+    { name: "home", desc: "go to home page" },
+    { name: "projects", desc: "open projects page" },
+    { name: "quit", desc: "return to home" },
+    { name: "theme", desc: "switch color theme", hasArg: true },
+    { name: "pet", desc: "pet neko.sh" },
+    { name: "feed", desc: "feed neko.sh" },
+    { name: "nap", desc: "put neko.sh to sleep" },
+    { name: "fish", desc: "special tuna delivery" },
+    { name: "whoami", desc: "about Dipanshu Negi" },
+    { name: "ls", desc: "list sections" },
+    { name: "cat", desc: "read a file", hasArg: true },
+    { name: "cd", desc: "navigate to section", hasArg: true },
+    { name: "clear", desc: "clear terminal output" },
   ];
-  const ARG_COMMANDS = new Set(["theme", "cat", "cd", "open"]);
 
-  function longestCommonPrefix(items) {
-    if (!items.length) return "";
-    let prefix = items[0];
-    for (let i = 1; i < items.length; i += 1) {
-      while (!items[i].startsWith(prefix)) {
-        prefix = prefix.slice(0, -1);
-        if (!prefix) return "";
-      }
+  let acItems = [];
+  let acIndex = 0;
+
+  function closeAutocomplete() {
+    acItems = [];
+    acIndex = 0;
+    if (acPopup) {
+      acPopup.classList.remove("is-open");
+      acPopup.innerHTML = "";
     }
-    return prefix;
   }
+
+  function getCompletions(rawVal) {
+    const trimmed = rawVal.trimStart();
+    if (!trimmed) return [];
+    const hasSpace = /\s/.test(trimmed);
+
+    if (!hasSpace) {
+      const prefix = trimmed.toLowerCase();
+      return CMD_META
+        .filter((c) => c.name.startsWith(prefix))
+        .map((c) => ({
+          insert: c.name + (c.hasArg ? " " : ""),
+          label: c.name,
+          desc: c.desc,
+        }));
+    }
+
+    const [cmdPart, ...rest] = trimmed.toLowerCase().split(/\s+/);
+    const argPrefix = rest[0] || "";
+    if (cmdPart === "theme") {
+      return THEMES
+        .filter((t) => t.startsWith(argPrefix))
+        .map((t) => ({
+          insert: `theme ${t}`,
+          label: t,
+          desc: LIGHT_THEMES.has(t) ? "light theme" : "dark theme",
+        }));
+    }
+    if (cmdPart === "cat") {
+      return Object.keys(FILES)
+        .filter((f) => f.startsWith(argPrefix))
+        .map((f) => ({ insert: `cat ${f}`, label: f, desc: "file" }));
+    }
+    if (cmdPart === "cd" || cmdPart === "open") {
+      return ["home", "projects", "admin"]
+        .filter((r) => r.startsWith(argPrefix))
+        .map((r) => ({ insert: `${cmdPart} ${r}`, label: r, desc: "route" }));
+    }
+    return [];
+  }
+
+  function renderAutocomplete() {
+    if (!acPopup) return;
+    acItems = getCompletions(cliInput.value);
+    if (!acItems.length) {
+      closeAutocomplete();
+      return;
+    }
+    if (acIndex >= acItems.length) acIndex = 0;
+    acPopup.innerHTML = acItems
+      .map(
+        (item, idx) =>
+          `<button type="button" class="cli-ac-item${idx === acIndex ? " is-selected" : ""}" data-ac-idx="${idx}" role="option" aria-selected="${idx === acIndex}">` +
+          `<span class="cli-ac-name">${item.label}</span>` +
+          `<span class="cli-ac-desc">${item.desc}</span>` +
+          `</button>`
+      )
+      .join("");
+    acPopup.classList.add("is-open");
+
+    acPopup.querySelectorAll(".cli-ac-item").forEach((el) => {
+      el.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        const chosen = acItems[Number(el.dataset.acIdx)];
+        if (chosen) {
+          cliInput.value = chosen.insert;
+          cliInput.focus();
+          renderAutocomplete();
+        }
+      });
+    });
+  }
+
+  cliInput.addEventListener("input", () => {
+    acIndex = 0;
+    renderAutocomplete();
+  });
+
+  cliInput.addEventListener("blur", () => {
+    setTimeout(closeAutocomplete, 120);
+  });
 
   cliInput.addEventListener("keydown", (event) => {
     if (event.key === "Tab") {
       event.preventDefault();
-      const val = cliInput.value;
-      const trimmedStart = val.trimStart();
-      const hasSpace = /\s/.test(trimmedStart);
-
-      if (!hasSpace) {
-        const prefix = trimmedStart.toLowerCase();
-        const matches = ALL_COMMANDS.filter((c) => c.startsWith(prefix));
-        if (matches.length === 1) {
-          cliInput.value = matches[0] + (ARG_COMMANDS.has(matches[0]) ? " " : "");
-        } else if (matches.length > 1) {
-          const lcp = longestCommonPrefix(matches);
-          if (lcp.length > prefix.length) cliInput.value = lcp;
-          appendOutput(trimmedStart || "tab", matches.join("   "));
-        }
-        return;
+      if (!acItems.length) renderAutocomplete();
+      if (acItems.length) {
+        const chosen = acItems[acIndex] || acItems[0];
+        cliInput.value = chosen.insert;
+        acIndex = 0;
+        renderAutocomplete();
       }
+      return;
+    }
 
-      const [cmdPart, ...rest] = trimmedStart.toLowerCase().split(/\s+/);
-      const argPrefix = rest[0] || "";
-      let candidates = [];
-      if (cmdPart === "theme") candidates = THEMES;
-      else if (cmdPart === "cat") candidates = Object.keys(FILES);
-      else if (cmdPart === "cd" || cmdPart === "open") candidates = ["home", "projects", "admin"];
+    if (event.key === "Escape" && acItems.length) {
+      event.preventDefault();
+      closeAutocomplete();
+      return;
+    }
 
-      const matches = candidates.filter((item) => item.startsWith(argPrefix));
-      if (matches.length === 1) {
-        cliInput.value = `${cmdPart} ${matches[0]}`;
-      } else if (matches.length > 1) {
-        const lcp = longestCommonPrefix(matches);
-        if (lcp.length > argPrefix.length) cliInput.value = `${cmdPart} ${lcp}`;
-        appendOutput(trimmedStart, matches.join("   "));
+    if (acItems.length && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      if (event.key === "ArrowUp") {
+        acIndex = (acIndex - 1 + acItems.length) % acItems.length;
+      } else {
+        acIndex = (acIndex + 1) % acItems.length;
       }
+      renderAutocomplete();
       return;
     }
 
@@ -303,6 +491,7 @@ if (cliForm && cliInput) {
 
   cliForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    closeAutocomplete();
     const raw = cliInput.value.trim();
     cliInput.value = "";
     if (!raw) return;
