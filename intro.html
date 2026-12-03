@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -67,7 +67,7 @@
             </div>
             <div class="spec-row">
               <dt>Born</dt>
-              <dd>02 Jan 2010</dd>
+              <dd id="dob-value">2010 <span class="redacted-tag">[redacted]</span></dd>
             </div>
             <div class="spec-row">
               <dt>Origin</dt>
@@ -79,7 +79,7 @@
             </div>
             <div class="spec-row">
               <dt>Alma Mater</dt>
-              <dd>Dr. B.R. Ambedkar SOSE, Surajmal Vihar (Class of 2026)</dd>
+              <dd id="school-value">Dr. B.R. Ambedkar SOSE, Surajmal Vihar, Delhi (Class of 2026)</dd>
             </div>
             <div class="spec-row">
               <dt>Class</dt>
@@ -110,7 +110,7 @@
             <article class="edu-card">
               <div class="edu-badge">PASSED OUT // 2026</div>
               <h2 class="edu-title">Dr. B.R. Ambedkar SOSE</h2>
-              <p class="edu-meta">Near Gate No. 4, Yamuna Sports Complex, Surajmal Vihar, HE-21, Delhi - 110082</p>
+              <p class="edu-meta" id="school-edu-meta">Surajmal Vihar, Delhi • Full address hidden (enter visitor code below)</p>
             </article>
           </div>
         </div>
@@ -125,6 +125,24 @@
             <li class="tag">Pauri Garhwal</li>
             <li class="tag">Cat Person</li>
           </ul>
+        </div>
+
+        <div class="intro-section">
+          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">unlock --visitor-code</span></p>
+          <form id="visitor-unlock-form" class="unlock-box" autocomplete="off">
+            <input
+              id="visitor-code-input"
+              class="unlock-input"
+              type="text"
+              placeholder="Enter single-use visitor code (e.g. VIS-XXXX-XXXX-XXXX)"
+              spellcheck="false"
+              aria-label="Safe visitor code"
+            />
+            <button type="submit" class="peek-btn">unlock</button>
+          </form>
+          <p id="unlock-status" class="unlock-status" aria-live="polite">
+            Private details (exact DOB &amp; full school address) are encrypted by default.
+          </p>
         </div>
 
         <div class="intro-section">
@@ -149,10 +167,13 @@
       <span class="sep">::</span>
       <a href="index.html">status</a>
       <span class="sep">::</span>
+      <a href="admin.html">admin</a>
+      <span class="sep">::</span>
       <a href="https://github.com/asose20190185420-tech/asose20190185420-tech.github.io" target="_blank" rel="noopener noreferrer">source on github</a>
     </footer>
   </main>
 
-  <script src="script.js?v=4"></script>
+  <script src="vault.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

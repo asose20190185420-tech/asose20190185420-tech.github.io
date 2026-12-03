@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dipanshu Negi // Admin</title>
+  <meta name="description" content="Admin vault manager for visitor codes and private profile fields." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body data-theme="green">
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <main class="viewport">
+    <section class="terminal terminal-wide" aria-label="Admin panel terminal">
+      <header class="terminal-bar">
+        <div class="window-controls" aria-hidden="true">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <div class="terminal-title">dipanshu@asose20190185420-tech.github.io: ~/.admin</div>
+        <button id="theme-toggle" class="theme-btn" type="button" title="Cycle terminal phosphor theme">
+          theme: green
+        </button>
+      </header>
+
+      <div class="terminal-body">
+        <div class="intro-header">
+          <div>
+            <p class="intro-kicker"><span class="prompt">$</span> sudo ./vault-admin</p>
+            <h1 class="intro-name">Vault Admin</h1>
+            <p class="intro-role">Manage single-use visitor codes &amp; encrypted profile fields</p>
+          </div>
+          <a href="intro.html" class="peek-btn peek-btn-secondary">&larr; ~/intro</a>
+        </div>
+
+        <div id="admin-auth-section" class="intro-section">
+          <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">auth --admin-passcode</span></p>
+          <form id="admin-login-form" class="unlock-box" autocomplete="off">
+            <input
+              id="admin-passcode-input"
+              class="unlock-input"
+              type="password"
+              placeholder="Enter admin passcode (ADM-XXXX-XXXX-XXXX)"
+              spellcheck="false"
+              aria-label="Admin passcode"
+            />
+            <button type="submit" class="peek-btn">authenticate</button>
+          </form>
+          <p id="admin-auth-status" class="unlock-status" aria-live="polite">
+            Admin authentication required to inspect or export the vault.
+          </p>
+        </div>
+
+        <div id="admin-dashboard" class="admin-dashboard" hidden>
+          <div class="admin-notice">
+            <strong>Static Hosting Note:</strong> GitHub Pages has no server database, so <em>used</em> / <em>revoked</em> states are tracked per-browser in <code>localStorage</code>. To permanently add or rotate codes across all devices, generate codes below and click <strong>Download vault.js</strong> to replace the file in your repo.
+          </div>
+
+          <div class="intro-section">
+            <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">edit --encrypted-profile</span></p>
+            <div class="admin-form-grid">
+              <label class="admin-field">
+                <span>Exact DOB (hidden by default)</span>
+                <input id="admin-dob-input" class="unlock-input" type="text" />
+              </label>
+              <label class="admin-field">
+                <span>Full School Address (hidden by default)</span>
+                <input id="admin-school-input" class="unlock-input" type="text" />
+              </label>
+            </div>
+          </div>
+
+          <div class="intro-section">
+            <div class="admin-toolbar">
+              <p class="section-cmd"><span class="prompt">$</span> <span class="cmd">codes --list</span> <span id="admin-code-summary" class="peek-hint"></span></p>
+              <div class="link-row">
+                <button id="gen-code-btn" type="button" class="mini-btn">+ generate new code</button>
+                <button id="export-vault-btn" type="button" class="peek-btn">download vault.js</button>
+                <button id="reset-local-btn" type="button" class="mini-btn">reset local locks</button>
+              </div>
+            </div>
+
+            <div id="new-codes-box" class="log-block" hidden>
+              <p><span class="prompt">$</span> <span class="cmd">newly generated codes (save these — only hashes are stored in vault.js!)</span></p>
+              <pre id="new-codes-list" class="out"></pre>
+            </div>
+
+            <div class="code-table-wrap">
+              <table class="code-table">
+                <thead>
+                  <tr>
+                    <th>Slot</th>
+                    <th>Hash Prefix</th>
+                    <th>Local Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-codes-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>&copy; <span id="year"></span> Dipanshu Negi</span>
+      <span class="sep">::</span>
+      <a href="index.html">status</a>
+      <span class="sep">::</span>
+      <a href="intro.html">intro</a>
+    </footer>
+  </main>
+
+  <script src="vault.js?v=5"></script>
+  <script src="script.js?v=5"></script>
+</body>
+</html>

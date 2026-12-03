@@ -1,6 +1,8 @@
 const THEMES = ["green", "amber", "cyan"];
 const THEME_STORAGE_KEY = "site-terminal-theme";
 const PURR_STORAGE_KEY = "site-cat-purrs";
+const USED_CODES_KEY = "site-used-visitor-codes";
+const REVOKED_CODES_KEY = "site-revoked-visitor-codes";
 let themeIndex = 0;
 
 const body = document.body;
@@ -59,6 +61,9 @@ const ROUTES = {
   projects: "projects.html",
   ".projects": "projects.html",
   "projects.html": "projects.html",
+  admin: "admin.html",
+  ".admin": "admin.html",
+  "admin.html": "admin.html",
 };
 
 const FILES = {
@@ -128,8 +133,7 @@ if (cliForm && cliInput) {
       return;
     }
 
-    // Direct route shortcuts
-    if (cmd === "peek" || cmd === "intro" || cmd === "projects") {
+    if (cmd === "peek" || cmd === "intro" || cmd === "projects" || cmd === "admin") {
       const target = ROUTES[cmd];
       appendOutput(raw, `Opening ${target}...`);
       window.location.href = target;
@@ -264,11 +268,306 @@ if (catStage && catArt && catSpeech && purrCounter) {
     });
   });
 
-  // Subtle idle blink every few seconds when awake
   setInterval(() => {
     if (catArt.textContent === CAT_POSES.idle[0] || catArt.textContent === CAT_POSES.idle[1]) {
       blinkIdx = (blinkIdx + 1) % 2;
       catArt.textContent = CAT_POSES.idle[blinkIdx];
     }
   }, 2600);
+}
+
+// --- Web Crypto Vault Helpers (intro.html & admin.html) ---
+function readList(key) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeList(key, arr) {
+  try {
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) {
+    out[i] = bin.charCodeAt(i);
+  }
+  return out;
+}
+
+function bytesToB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin);
+}
+
+async function sha256Bytes(text) {
+  const data = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return new Uint8Array(buf);
+}
+
+async function sha256Hex(text) {
+  const bytes = await sha256Bytes(text);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function decryptAesCbc(ivB64, ctB64, keyBytes) {
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-CBC" }, false, ["decrypt"]);
+  const plainBuf = await crypto.subtle.decrypt(
+    { name: "AES-CBC", iv: b64ToBytes(ivB64) },
+    key,
+    b64ToBytes(ctB64)
+  );
+  return new Uint8Array(plainBuf);
+}
+
+async function encryptAesCbc(plainBytes, keyBytes) {
+  const iv = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-CBC" }, false, ["encrypt"]);
+  const cipherBuf = await crypto.subtle.encrypt({ name: "AES-CBC", iv }, key, plainBytes);
+  return {
+    iv: bytesToB64(iv),
+    ct: bytesToB64(new Uint8Array(cipherBuf)),
+  };
+}
+
+// --- Safe Visitor Code Unlock (intro.html) ---
+const unlockForm = document.getElementById("visitor-unlock-form");
+const unlockInput = document.getElementById("visitor-code-input");
+const unlockStatus = document.getElementById("unlock-status");
+const dobValueEl = document.getElementById("dob-value");
+const schoolValueEl = document.getElementById("school-value");
+const schoolEduMetaEl = document.getElementById("school-edu-meta");
+
+if (unlockForm && unlockInput && unlockStatus && window.SITE_VAULT) {
+  unlockForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const code = unlockInput.value.trim().toUpperCase();
+    unlockStatus.className = "unlock-status";
+
+    if (!code) {
+      unlockStatus.textContent = "Please enter a visitor code.";
+      unlockStatus.classList.add("is-err");
+      return;
+    }
+
+    try {
+      const codeHash = await sha256Hex(code);
+      const entry = window.SITE_VAULT.visitors[codeHash];
+      if (!entry) {
+        unlockStatus.textContent = "Invalid visitor code.";
+        unlockStatus.classList.add("is-err");
+        return;
+      }
+
+      const used = readList(USED_CODES_KEY);
+      const revoked = readList(REVOKED_CODES_KEY);
+
+      if (revoked.includes(codeHash)) {
+        unlockStatus.textContent = "This visitor code has been revoked.";
+        unlockStatus.classList.add("is-err");
+        return;
+      }
+
+      if (used.includes(codeHash)) {
+        unlockStatus.textContent = "This visitor code was already used once in this browser.";
+        unlockStatus.classList.add("is-err");
+        return;
+      }
+
+      const wrapKey = await sha256Bytes(`visitor:${code}`);
+      const masterKey = await decryptAesCbc(entry.iv, entry.ct, wrapKey);
+      const payloadBytes = await decryptAesCbc(
+        window.SITE_VAULT.payload.iv,
+        window.SITE_VAULT.payload.ct,
+        masterKey
+      );
+      const profile = JSON.parse(new TextDecoder().decode(payloadBytes));
+
+      if (dobValueEl) dobValueEl.textContent = profile.dob;
+      if (schoolValueEl) schoolValueEl.textContent = profile.schoolAddress;
+      if (schoolEduMetaEl) schoolEduMetaEl.textContent = profile.schoolAddress;
+
+      used.push(codeHash);
+      writeList(USED_CODES_KEY, used);
+
+      unlockInput.value = "";
+      unlockInput.disabled = true;
+      unlockForm.querySelector("button").disabled = true;
+      unlockStatus.textContent = `Unlocked with ${entry.label}. Code burned for this browser.`;
+      unlockStatus.classList.add("is-ok");
+    } catch {
+      unlockStatus.textContent = "Failed to decrypt with that code.";
+      unlockStatus.classList.add("is-err");
+    }
+  });
+}
+
+// --- Vault Admin Panel (admin.html) ---
+const adminLoginForm = document.getElementById("admin-login-form");
+const adminPassInput = document.getElementById("admin-passcode-input");
+const adminAuthStatus = document.getElementById("admin-auth-status");
+const adminAuthSection = document.getElementById("admin-auth-section");
+const adminDashboard = document.getElementById("admin-dashboard");
+const adminDobInput = document.getElementById("admin-dob-input");
+const adminSchoolInput = document.getElementById("admin-school-input");
+const adminCodesTbody = document.getElementById("admin-codes-tbody");
+const adminCodeSummary = document.getElementById("admin-code-summary");
+const genCodeBtn = document.getElementById("gen-code-btn");
+const exportVaultBtn = document.getElementById("export-vault-btn");
+const resetLocalBtn = document.getElementById("reset-local-btn");
+const newCodesBox = document.getElementById("new-codes-box");
+const newCodesList = document.getElementById("new-codes-list");
+
+if (adminLoginForm && adminDashboard && window.SITE_VAULT) {
+  let workingVault = JSON.parse(JSON.stringify(window.SITE_VAULT));
+  let unlockedMasterKey = null;
+  const newlyGeneratedCodes = [];
+
+  function renderCodeTable() {
+    const used = readList(USED_CODES_KEY);
+    const revoked = readList(REVOKED_CODES_KEY);
+    const entries = Object.entries(workingVault.visitors);
+
+    let activeCount = 0;
+    adminCodesTbody.innerHTML = "";
+
+    entries.forEach(([hash, meta]) => {
+      const isRevoked = revoked.includes(hash);
+      const isUsed = used.includes(hash);
+      let status = "active";
+      if (isRevoked) status = "revoked";
+      else if (isUsed) status = "used";
+      else activeCount += 1;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${meta.label}</td>
+        <td><code>${hash.slice(0, 12)}...</code></td>
+        <td><span class="status-pill is-${status}">${status}</span></td>
+        <td></td>
+      `;
+
+      const actionBtn = document.createElement("button");
+      actionBtn.type = "button";
+      actionBtn.className = "mini-btn";
+      if (isRevoked || isUsed) {
+        actionBtn.textContent = "restore";
+        actionBtn.addEventListener("click", () => {
+          writeList(USED_CODES_KEY, readList(USED_CODES_KEY).filter((h) => h !== hash));
+          writeList(REVOKED_CODES_KEY, readList(REVOKED_CODES_KEY).filter((h) => h !== hash));
+          renderCodeTable();
+        });
+      } else {
+        actionBtn.textContent = "revoke";
+        actionBtn.addEventListener("click", () => {
+          const next = readList(REVOKED_CODES_KEY);
+          if (!next.includes(hash)) next.push(hash);
+          writeList(REVOKED_CODES_KEY, next);
+          renderCodeTable();
+        });
+      }
+
+      tr.lastElementChild.appendChild(actionBtn);
+      adminCodesTbody.appendChild(tr);
+    });
+
+    adminCodeSummary.textContent = `(${activeCount}/${entries.length} active locally)`;
+  }
+
+  adminLoginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const passcode = adminPassInput.value.trim().toUpperCase();
+    adminAuthStatus.className = "unlock-status";
+
+    try {
+      const adminHash = await sha256Hex(passcode);
+      if (adminHash !== workingVault.admin.hash) {
+        adminAuthStatus.textContent = "Invalid admin passcode.";
+        adminAuthStatus.classList.add("is-err");
+        return;
+      }
+
+      const wrapKey = await sha256Bytes(`admin:${passcode}`);
+      unlockedMasterKey = await decryptAesCbc(
+        workingVault.admin.iv,
+        workingVault.admin.ct,
+        wrapKey
+      );
+      const payloadBytes = await decryptAesCbc(
+        workingVault.payload.iv,
+        workingVault.payload.ct,
+        unlockedMasterKey
+      );
+      const profile = JSON.parse(new TextDecoder().decode(payloadBytes));
+
+      adminDobInput.value = profile.dob || "";
+      adminSchoolInput.value = profile.schoolAddress || "";
+
+      adminAuthSection.hidden = true;
+      adminDashboard.hidden = false;
+      renderCodeTable();
+    } catch {
+      adminAuthStatus.textContent = "Authentication failed.";
+      adminAuthStatus.classList.add("is-err");
+    }
+  });
+
+  genCodeBtn.addEventListener("click", async () => {
+    if (!unlockedMasterKey) return;
+    const rand = crypto.getRandomValues(new Uint8Array(6));
+    const hex = Array.from(rand, (b) => b.toString(16).padStart(2, "0").toUpperCase()).join("");
+    const code = `VIS-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+    const hash = await sha256Hex(code);
+    const wrapKey = await sha256Bytes(`visitor:${code}`);
+    const wrapped = await encryptAesCbc(unlockedMasterKey, wrapKey);
+    const nextIdx = Object.keys(workingVault.visitors).length + 1;
+
+    workingVault.visitors[hash] = {
+      label: `code-${String(nextIdx).padStart(2, "0")}`,
+      iv: wrapped.iv,
+      ct: wrapped.ct,
+    };
+
+    newlyGeneratedCodes.push(code);
+    newCodesBox.hidden = false;
+    newCodesList.textContent = newlyGeneratedCodes.join("\n");
+    renderCodeTable();
+  });
+
+  exportVaultBtn.addEventListener("click", async () => {
+    if (!unlockedMasterKey) return;
+    const updatedProfile = {
+      dob: adminDobInput.value.trim(),
+      schoolAddress: adminSchoolInput.value.trim(),
+    };
+    const payloadBytes = new TextEncoder().encode(JSON.stringify(updatedProfile));
+    workingVault.payload = await encryptAesCbc(payloadBytes, unlockedMasterKey);
+
+    const content = `window.SITE_VAULT = ${JSON.stringify(workingVault, null, 2)};\n`;
+    const blob = new Blob([content], { type: "application/javascript" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "vault.js";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  resetLocalBtn.addEventListener("click", () => {
+    writeList(USED_CODES_KEY, []);
+    writeList(REVOKED_CODES_KEY, []);
+    renderCodeTable();
+  });
 }
