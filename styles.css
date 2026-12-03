@@ -221,6 +221,30 @@ body {
   height: 11px;
   border-radius: 50%;
   display: inline-block;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.dot:hover {
+  opacity: 0.85;
+  transform: scale(1.1);
+}
+
+.terminal.is-maximized {
+  max-width: min(98vw, 1140px);
+}
+
+.terminal.is-minimized .terminal-body {
+  display: none;
+}
+
+.os-clock {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 0 4px;
 }
 
 .dot-red { background: #ff5f56; }
@@ -1052,7 +1076,8 @@ a:hover {
     border-radius: 8px;
   }
 
-  .terminal-title {
+  .terminal-title,
+  .os-clock {
     display: none;
   }
 

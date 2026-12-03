@@ -104,6 +104,35 @@ if (cliInput) {
   });
 }
 
+// --- OS Window Controls & Clock ---
+const osClock = document.getElementById("os-clock");
+if (osClock) {
+  const updateClock = () => {
+    const now = new Date();
+    osClock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+  updateClock();
+  setInterval(updateClock, 15000);
+}
+
+const terminalWin = document.querySelector(".terminal");
+if (terminalWin) {
+  document.querySelectorAll("[data-win]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.win;
+      if (action === "minimize") {
+        terminalWin.classList.toggle("is-minimized");
+      } else if (action === "maximize") {
+        terminalWin.classList.remove("is-minimized");
+        terminalWin.classList.toggle("is-maximized");
+      } else if (action === "reset") {
+        terminalWin.classList.remove("is-minimized", "is-maximized");
+        if (cliOutput) cliOutput.innerHTML = "";
+      }
+    });
+  });
+}
+
 // --- Terminal CLI ---
 const MINI_CAT = [
   "  /\\_/\\",
@@ -198,13 +227,69 @@ if (cliForm && cliInput) {
   const terminalBody = document.getElementById("terminal-body");
   if (terminalBody) {
     terminalBody.addEventListener("click", (event) => {
-      if (event.target.closest("a, button, input, form")) return;
+      if (event.target.closest("a, button, input, form, details, summary, select")) return;
       if (window.getSelection()?.toString()) return;
       cliInput.focus();
     });
   }
 
+  const ALL_COMMANDS = [
+    "help", "intro", "home", "projects", "admin", "quit", "close",
+    "theme", "whoami", "status", "ls", "cat", "cd", "open",
+    "pet", "feed", "nap", "fish", "tuna", "truck", "meow", "date", "clear",
+  ];
+  const ARG_COMMANDS = new Set(["theme", "cat", "cd", "open"]);
+
+  function longestCommonPrefix(items) {
+    if (!items.length) return "";
+    let prefix = items[0];
+    for (let i = 1; i < items.length; i += 1) {
+      while (!items[i].startsWith(prefix)) {
+        prefix = prefix.slice(0, -1);
+        if (!prefix) return "";
+      }
+    }
+    return prefix;
+  }
+
   cliInput.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const val = cliInput.value;
+      const trimmedStart = val.trimStart();
+      const hasSpace = /\s/.test(trimmedStart);
+
+      if (!hasSpace) {
+        const prefix = trimmedStart.toLowerCase();
+        const matches = ALL_COMMANDS.filter((c) => c.startsWith(prefix));
+        if (matches.length === 1) {
+          cliInput.value = matches[0] + (ARG_COMMANDS.has(matches[0]) ? " " : "");
+        } else if (matches.length > 1) {
+          const lcp = longestCommonPrefix(matches);
+          if (lcp.length > prefix.length) cliInput.value = lcp;
+          appendOutput(trimmedStart || "tab", matches.join("   "));
+        }
+        return;
+      }
+
+      const [cmdPart, ...rest] = trimmedStart.toLowerCase().split(/\s+/);
+      const argPrefix = rest[0] || "";
+      let candidates = [];
+      if (cmdPart === "theme") candidates = THEMES;
+      else if (cmdPart === "cat") candidates = Object.keys(FILES);
+      else if (cmdPart === "cd" || cmdPart === "open") candidates = ["home", "projects", "admin"];
+
+      const matches = candidates.filter((item) => item.startsWith(argPrefix));
+      if (matches.length === 1) {
+        cliInput.value = `${cmdPart} ${matches[0]}`;
+      } else if (matches.length > 1) {
+        const lcp = longestCommonPrefix(matches);
+        if (lcp.length > argPrefix.length) cliInput.value = `${cmdPart} ${lcp}`;
+        appendOutput(trimmedStart, matches.join("   "));
+      }
+      return;
+    }
+
     if (event.key === "ArrowUp" && cmdHistory.length > 0) {
       event.preventDefault();
       historyIdx = Math.max(0, historyIdx - 1);

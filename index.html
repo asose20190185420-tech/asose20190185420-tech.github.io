@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body data-theme="green">
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -17,13 +17,14 @@
   <main class="viewport">
     <section class="terminal" aria-label="Dipanshu Negi personal site">
       <header class="terminal-bar">
-        <div class="window-controls" aria-hidden="true">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
+        <div class="window-controls">
+          <button type="button" class="dot dot-red" data-win="reset" title="Clear terminal" aria-label="Clear terminal"></button>
+          <button type="button" class="dot dot-yellow" data-win="minimize" title="Minimize window" aria-label="Minimize window"></button>
+          <button type="button" class="dot dot-green" data-win="maximize" title="Maximize window" aria-label="Maximize window"></button>
         </div>
-        <div class="terminal-title">dipanshu@site: ~</div>
+        <div class="terminal-title">dipanshu@os: ~</div>
         <div class="theme-controls">
+          <span id="os-clock" class="os-clock" aria-hidden="true"></span>
           <button id="theme-mode-btn" class="theme-mode-btn" type="button" title="Switch to light theme" aria-label="Toggle light or dark theme">&#9728;</button>
           <select id="theme-select" class="theme-select" aria-label="Select theme">
             <option value="green">theme: green</option>
@@ -175,7 +176,7 @@
             id="cli-input"
             class="cli-input"
             type="text"
-            placeholder="optional terminal: 'help', 'fish', 'pet'..."
+            placeholder="Tab to autocomplete · 'help', 'fish', 'theme'..."
             spellcheck="false"
             aria-label="Terminal command input"
           />
@@ -194,6 +195,6 @@
 
   <script src="config.js?v=8"></script>
   <script src="vault.js?v=8"></script>
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>
