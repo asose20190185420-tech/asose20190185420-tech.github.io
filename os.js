@@ -8,7 +8,9 @@
   const snapPreview = document.getElementById("os-snap-preview");
   const startBtn = document.getElementById("os-start-btn");
   const startMenu = document.getElementById("os-start-menu");
-  let zTop = 10;
+  const ctxMenu = document.getElementById("os-context-menu");
+  let zTop = 20;
+  let openCascadeIdx = 0;
 
   function syncTaskbar() {
     taskbarBtns.forEach((btn) => {
@@ -24,6 +26,15 @@
     });
   }
 
+  function focusWindow(win) {
+    if (!win) return;
+    windows.forEach((w) => w.classList.remove("is-focused"));
+    zTop += 1;
+    win.style.zIndex = String(zTop);
+    win.classList.add("is-focused");
+    syncTaskbar();
+  }
+
   function focusTopVisible() {
     const visible = windows
       .filter((w) => !w.classList.contains("is-hidden") && !w.classList.contains("is-minimized"))
@@ -36,23 +47,58 @@
     }
   }
 
-  function focusWindow(win) {
-    if (!win) return;
-    windows.forEach((w) => w.classList.remove("is-focused"));
-    zTop += 1;
-    win.style.zIndex = String(zTop);
-    win.classList.add("is-focused");
-    syncTaskbar();
-  }
-
   function clearSnap(win) {
     win.classList.remove("is-maximized", "is-snapped-left", "is-snapped-right");
+  }
+
+  function pinPixelBox(win) {
+    if (window.innerWidth <= 680 || win.dataset.positioned === "1") return;
+    const rect = win.getBoundingClientRect();
+    win.style.left = `${Math.round(rect.left)}px`;
+    win.style.top = `${Math.round(rect.top)}px`;
+    win.style.width = `${Math.round(rect.width)}px`;
+    win.style.height = `${Math.round(rect.height)}px`;
+    win.style.maxWidth = "none";
+    win.style.maxHeight = "none";
+    win.style.transform = "none";
+    win.dataset.positioned = "1";
+  }
+
+  function clampPosition(left, top) {
+    const maxL = Math.max(0, window.innerWidth - 100);
+    const maxT = Math.max(8, window.innerHeight - 96);
+    return [
+      Math.max(0, Math.min(maxL, left)),
+      Math.max(8, Math.min(maxT, top)),
+    ];
   }
 
   function openApp(appName) {
     const win = document.querySelector(`.os-window[data-app="${appName}"]`);
     if (!win) return false;
+    const wasHidden = win.classList.contains("is-hidden");
     win.classList.remove("is-hidden", "is-minimized");
+    if (wasHidden && window.innerWidth > 680 && win.dataset.positioned !== "1") {
+      // Position secondary windows with clean cascade away from desktop icons
+      requestAnimationFrame(() => {
+        const rect = win.getBoundingClientRect();
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        const offset = (openCascadeIdx % 4) * 28;
+        openCascadeIdx += 1;
+        const baseLeft = Math.max(112, Math.round((window.innerWidth - w) / 2) + offset);
+        const baseTop = Math.max(18, Math.round((window.innerHeight - 56 - h) / 2) + offset);
+        const [clampedL, clampedT] = clampPosition(baseLeft, baseTop);
+        win.style.left = `${clampedL}px`;
+        win.style.top = `${clampedT}px`;
+        win.style.width = `${w}px`;
+        win.style.height = `${h}px`;
+        win.style.maxWidth = "none";
+        win.style.maxHeight = "none";
+        win.style.transform = "none";
+        win.dataset.positioned = "1";
+      });
+    }
     focusWindow(win);
     return true;
   }
@@ -76,17 +122,7 @@
     snapPreview.classList.add("is-visible");
   }
 
-  // Initialize centered positions for secondary windows with slight cascade
-  const offsets = { home: [0, 0], projects: [24, 18], notepad: [-28, 22], calc: [44, -18], cats: [16, -12] };
   windows.forEach((win) => {
-    const app = win.dataset.app;
-    const [dx, dy] = offsets[app] || [0, 0];
-    win.dataset.dx = String(dx);
-    win.dataset.dy = String(dy);
-    if (dx || dy) {
-      win.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-    }
-
     win.addEventListener("pointerdown", () => focusWindow(win));
 
     const bar = win.querySelector(".terminal-bar");
@@ -102,37 +138,42 @@
         if (window.innerWidth <= 680 || e.button !== 0) return;
         if (e.target.closest("button, select, option, input, a")) return;
 
-        // Unsnap/unmaximize on drag start
-        if (win.classList.contains("is-maximized") || win.classList.contains("is-snapped-left") || win.classList.contains("is-snapped-right")) {
-          clearSnap(win);
-          win.dataset.dx = "0";
-          win.dataset.dy = "0";
-          win.style.transform = "";
-        }
-
-        let curX = Number(win.dataset.dx || 0);
-        let curY = Number(win.dataset.dy || 0);
-        const startX = e.clientX - curX;
-        const startY = e.clientY - curY;
-        let snapZone = null;
-
         e.preventDefault();
         window.getSelection()?.removeAllRanges();
         document.body.classList.add("is-desktop-dragging");
+
+        const wasSnapped =
+          win.classList.contains("is-maximized") ||
+          win.classList.contains("is-snapped-left") ||
+          win.classList.contains("is-snapped-right");
+
+        if (wasSnapped) {
+          const oldRect = win.getBoundingClientRect();
+          const ratioX = Math.max(0.1, Math.min(0.9, (e.clientX - oldRect.left) / Math.max(1, oldRect.width)));
+          clearSnap(win);
+          const restoredW = parseInt(win.style.width, 10) || Math.min(window.innerWidth * 0.85, 760);
+          const [newL, newT] = clampPosition(e.clientX - restoredW * ratioX, e.clientY - 18);
+          win.style.left = `${Math.round(newL)}px`;
+          win.style.top = `${Math.round(newT)}px`;
+          win.style.transform = "none";
+          win.dataset.positioned = "1";
+        } else {
+          pinPixelBox(win);
+        }
+
+        const startLeft = parseFloat(win.style.left) || win.getBoundingClientRect().left;
+        const startTop = parseFloat(win.style.top) || win.getBoundingClientRect().top;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let snapZone = null;
+
         bar.classList.add("is-dragging");
         bar.setPointerCapture(e.pointerId);
 
         const onMove = (ev) => {
-          const rect = win.getBoundingClientRect();
-          const maxX = Math.max(80, window.innerWidth * 0.48);
-          const minY = -(window.innerHeight / 2 - rect.height / 2) + 8;
-          const maxY = window.innerHeight / 2 - 48;
-          curX = Math.max(-maxX, Math.min(maxX, ev.clientX - startX));
-          curY = Math.max(minY, Math.min(maxY, ev.clientY - startY));
-
-          win.dataset.dx = String(curX);
-          win.dataset.dy = String(curY);
-          win.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+          const [clampedL, clampedT] = clampPosition(startLeft + (ev.clientX - startX), startTop + (ev.clientY - startY));
+          win.style.left = `${Math.round(clampedL)}px`;
+          win.style.top = `${Math.round(clampedT)}px`;
 
           if (ev.clientY <= 14) snapZone = "top";
           else if (ev.clientX <= 14) snapZone = "left";
@@ -191,51 +232,56 @@
         if (window.innerWidth <= 680 || e.button !== 0) return;
         if (win.classList.contains("is-maximized")) return;
         clearSnap(win);
+        pinPixelBox(win);
         e.preventDefault();
         e.stopPropagation();
         window.getSelection()?.removeAllRanges();
         document.body.classList.add("is-desktop-dragging", `is-resizing-${dir}`);
 
-        const rect = win.getBoundingClientRect();
+        const startLeft = parseFloat(win.style.left);
+        const startTop = parseFloat(win.style.top);
+        const startW = parseFloat(win.style.width);
+        const startH = parseFloat(win.style.height);
+        const startRight = startLeft + startW;
+        const startBottom = startTop + startH;
         const startX = e.clientX;
         const startY = e.clientY;
-        const startW = rect.width;
-        const startH = rect.height;
-        const baseDx = Number(win.dataset.dx || 0);
-        const baseDy = Number(win.dataset.dy || 0);
+        const minW = 300;
+        const minH = 220;
+        const maxW = window.innerWidth - 16;
+        const maxH = window.innerHeight - 64;
+
         edge.setPointerCapture(e.pointerId);
 
         const onMove = (ev) => {
-          const deltaX = ev.clientX - startX;
-          const deltaY = ev.clientY - startY;
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+
+          let nextLeft = startLeft;
+          let nextTop = startTop;
           let nextW = startW;
           let nextH = startH;
-          let nextDx = baseDx;
-          let nextDy = baseDy;
 
           if (dir.includes("e")) {
-            nextW = Math.max(300, Math.min(window.innerWidth * 0.96, startW + deltaX));
-            nextDx = baseDx + (nextW - startW) / 2;
+            nextW = Math.max(minW, Math.min(window.innerWidth - startLeft - 8, startW + dx));
           } else if (dir.includes("w")) {
-            nextW = Math.max(300, Math.min(window.innerWidth * 0.96, startW - deltaX));
-            nextDx = baseDx - (nextW - startW) / 2;
+            const clampedLeft = Math.max(8, Math.min(startRight - minW, startLeft + dx));
+            nextLeft = clampedLeft;
+            nextW = Math.min(maxW, startRight - clampedLeft);
           }
 
           if (dir.includes("s")) {
-            nextH = Math.max(220, Math.min(window.innerHeight - 64, startH + deltaY));
-            nextDy = baseDy + (nextH - startH) / 2;
+            nextH = Math.max(minH, Math.min(window.innerHeight - 56 - startTop, startH + dy));
           } else if (dir.includes("n")) {
-            nextH = Math.max(220, Math.min(window.innerHeight - 64, startH - deltaY));
-            nextDy = baseDy - (nextH - startH) / 2;
+            const clampedTop = Math.max(8, Math.min(startBottom - minH, startTop + dy));
+            nextTop = clampedTop;
+            nextH = Math.min(maxH, startBottom - clampedTop);
           }
 
-          win.style.maxWidth = "none";
-          win.style.maxHeight = "none";
+          win.style.left = `${Math.round(nextLeft)}px`;
+          win.style.top = `${Math.round(nextTop)}px`;
           win.style.width = `${Math.round(nextW)}px`;
           win.style.height = `${Math.round(nextH)}px`;
-          win.dataset.dx = String(nextDx);
-          win.dataset.dy = String(nextDy);
-          win.style.transform = `translate3d(${Math.round(nextDx)}px, ${Math.round(nextDy)}px, 0)`;
         };
 
         const onUp = () => {
@@ -272,14 +318,59 @@
     });
   });
 
+  function cascadeVisibleWindows() {
+    let step = 0;
+    windows.forEach((w) => {
+      if (!w.classList.contains("is-hidden")) {
+        w.classList.remove("is-minimized");
+        clearSnap(w);
+        const targetL = 108 + step * 28;
+        const targetT = 18 + step * 28;
+        w.style.width = "";
+        w.style.height = "";
+        w.style.maxWidth = "";
+        w.style.maxHeight = "";
+        w.style.transform = "none";
+        const rect = w.getBoundingClientRect();
+        const [clampedL, clampedT] = clampPosition(targetL, targetT);
+        w.style.left = `${clampedL}px`;
+        w.style.top = `${clampedT}px`;
+        w.style.width = `${Math.round(rect.width)}px`;
+        w.style.height = `${Math.round(rect.height)}px`;
+        w.style.maxWidth = "none";
+        w.style.maxHeight = "none";
+        w.dataset.positioned = "1";
+        focusWindow(w);
+        step += 1;
+      }
+    });
+  }
+
+  function minimizeAllWindows() {
+    windows.forEach((w) => {
+      if (!w.classList.contains("is-hidden")) {
+        w.classList.add("is-minimized");
+        w.classList.remove("is-focused");
+      }
+    });
+    syncTaskbar();
+  }
+
   // Start Menu
+  const closeStart = () => {
+    if (!startMenu || !startBtn) return;
+    startMenu.classList.remove("is-open");
+    startBtn.setAttribute("aria-expanded", "false");
+  };
+
+  const closeCtx = () => {
+    if (ctxMenu) ctxMenu.classList.remove("is-open");
+  };
+
   if (startBtn && startMenu) {
-    const closeStart = () => {
-      startMenu.classList.remove("is-open");
-      startBtn.setAttribute("aria-expanded", "false");
-    };
     startBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      closeCtx();
       const open = startMenu.classList.toggle("is-open");
       startBtn.setAttribute("aria-expanded", String(open));
     });
@@ -297,31 +388,8 @@
     startMenu.querySelectorAll("[data-wm-action]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const act = btn.dataset.wmAction;
-        if (act === "minimize-all") {
-          windows.forEach((w) => {
-            if (!w.classList.contains("is-hidden")) {
-              w.classList.add("is-minimized");
-              w.classList.remove("is-focused");
-            }
-          });
-          syncTaskbar();
-        } else if (act === "cascade") {
-          let step = 0;
-          windows.forEach((w) => {
-            if (!w.classList.contains("is-hidden")) {
-              w.classList.remove("is-minimized");
-              clearSnap(w);
-              const d = (step - 1) * 26;
-              w.dataset.dx = String(d);
-              w.dataset.dy = String(d);
-              w.style.width = "";
-              w.style.height = "";
-              w.style.transform = `translate3d(${d}px, ${d}px, 0)`;
-              focusWindow(w);
-              step += 1;
-            }
-          });
-        }
+        if (act === "minimize-all") minimizeAllWindows();
+        else if (act === "cascade") cascadeVisibleWindows();
         closeStart();
       });
     });
@@ -413,9 +481,9 @@
   }
 
   // --- Custom Right-Click Context Menu & Summon Cat ---
-  const ctxMenu = document.getElementById("os-context-menu");
   let lastCtxX = 140;
   let lastCtxY = 140;
+  let catCount = 0;
 
   function spawnDesktopCat(x, y) {
     const cat = document.createElement("div");
@@ -425,26 +493,64 @@
       " /\\_/\\ \n( ^.^ )\n > ^ < ",
       " /\\_/\\ \n( ^o^ )\n > ^ < ",
     ];
-    const msgs = ["meow~", "prrrrr~", "zero thoughts", "dblclick to shoo"];
+    const msgs = ["meow~", "prrrrr~", "zero thoughts", "pet me!"];
     let msgIdx = 0;
 
     cat.innerHTML =
+      `<button type="button" class="summoned-cat-close" title="Dismiss" aria-label="Dismiss cat">&times;</button>` +
       `<pre class="summoned-cat-art">${poses[0]}</pre>` +
       `<span class="summoned-cat-msg">${msgs[0]}</span>`;
 
-    const left = Math.max(12, Math.min(window.innerWidth - 110, x - 40));
-    const top = Math.max(12, Math.min(window.innerHeight - 140, y - 40));
+    const offset = (catCount % 5) * 18;
+    catCount += 1;
+    let left = Math.max(12, Math.min(window.innerWidth - 110, x - 40 + offset));
+    let top = Math.max(12, Math.min(window.innerHeight - 140, y - 40 + offset));
     cat.style.left = `${left}px`;
     cat.style.top = `${top}px`;
 
     const artEl = cat.querySelector(".summoned-cat-art");
     const msgEl = cat.querySelector(".summoned-cat-msg");
+    const closeBtn = cat.querySelector(".summoned-cat-close");
 
-    cat.addEventListener("click", (e) => {
+    closeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      msgIdx = (msgIdx + 1) % msgs.length;
-      artEl.textContent = poses[msgIdx % poses.length];
-      msgEl.textContent = msgs[msgIdx];
+      cat.remove();
+    });
+
+    cat.addEventListener("pointerdown", (e) => {
+      if (e.target === closeBtn || e.button !== 0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origL = left;
+      const origT = top;
+      let moved = false;
+      cat.setPointerCapture(e.pointerId);
+
+      const onMove = (ev) => {
+        if (Math.abs(ev.clientX - startX) > 4 || Math.abs(ev.clientY - startY) > 4) moved = true;
+        if (!moved) return;
+        left = Math.max(8, Math.min(window.innerWidth - 90, origL + (ev.clientX - startX)));
+        top = Math.max(8, Math.min(window.innerHeight - 120, origT + (ev.clientY - startY)));
+        cat.style.left = `${Math.round(left)}px`;
+        cat.style.top = `${Math.round(top)}px`;
+      };
+
+      const onUp = () => {
+        cat.removeEventListener("pointermove", onMove);
+        cat.removeEventListener("pointerup", onUp);
+        cat.removeEventListener("pointercancel", onUp);
+        if (!moved) {
+          msgIdx = (msgIdx + 1) % msgs.length;
+          artEl.textContent = poses[msgIdx % poses.length];
+          msgEl.textContent = msgs[msgIdx];
+        }
+      };
+
+      cat.addEventListener("pointermove", onMove);
+      cat.addEventListener("pointerup", onUp);
+      cat.addEventListener("pointercancel", onUp);
     });
 
     cat.addEventListener("dblclick", (e) => {
@@ -456,11 +562,10 @@
   }
 
   if (ctxMenu) {
-    const closeCtx = () => ctxMenu.classList.remove("is-open");
-
     document.addEventListener("contextmenu", (e) => {
       if (e.target.closest("input, textarea")) return;
       e.preventDefault();
+      closeStart();
       lastCtxX = e.clientX;
       lastCtxY = e.clientY;
 
@@ -477,44 +582,21 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeCtx();
+      if (e.key === "Escape") {
+        closeCtx();
+        closeStart();
+      }
     });
 
     ctxMenu.querySelectorAll("[data-ctx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const act = btn.dataset.ctx;
         closeCtx();
-        if (act === "summon-cat") {
-          spawnDesktopCat(lastCtxX, lastCtxY);
-        } else if (act === "refresh") {
-          window.location.reload();
-        } else if (act.startsWith("app:")) {
-          openApp(act.slice(4));
-        } else if (act === "minimize-all") {
-          windows.forEach((w) => {
-            if (!w.classList.contains("is-hidden")) {
-              w.classList.add("is-minimized");
-              w.classList.remove("is-focused");
-            }
-          });
-          syncTaskbar();
-        } else if (act === "cascade") {
-          let step = 0;
-          windows.forEach((w) => {
-            if (!w.classList.contains("is-hidden")) {
-              w.classList.remove("is-minimized");
-              clearSnap(w);
-              const d = (step - 1) * 26;
-              w.dataset.dx = String(d);
-              w.dataset.dy = String(d);
-              w.style.width = "";
-              w.style.height = "";
-              w.style.transform = `translate3d(${d}px, ${d}px, 0)`;
-              focusWindow(w);
-              step += 1;
-            }
-          });
-        }
+        if (act === "summon-cat") spawnDesktopCat(lastCtxX, lastCtxY);
+        else if (act === "refresh") window.location.reload();
+        else if (act.startsWith("app:")) openApp(act.slice(4));
+        else if (act === "minimize-all") minimizeAllWindows();
+        else if (act === "cascade") cascadeVisibleWindows();
       });
     });
   }
@@ -615,6 +697,7 @@
     const KEY_LABELS = { "/": "÷", "*": "×", "-": "−", DEL: "⌫" };
     let mode = "standard";
     let expr = "";
+    let freshEntry = false;
     let memory = null;
     const history = [];
 
@@ -631,7 +714,9 @@
       const keys = mode === "scientific" ? SCI_KEYS : STD_KEYS;
       calcGrid.classList.toggle("is-sci", mode === "scientific");
       calcWin.classList.toggle("is-scientific", mode === "scientific");
-      if (calcModeLabel) calcModeLabel.textContent = mode;
+      if (calcModeLabel) {
+        calcModeLabel.textContent = mode === "scientific" ? "scientific · DEG" : "standard";
+      }
       calcGrid.innerHTML = keys
         .map(([k, kind]) => {
           const cls = kind === "op" ? " is-op" : kind === "fn" ? " is-fn" : kind === "eq" ? " is-eq" : "";
@@ -674,22 +759,29 @@
       return typeof val === "number" && Number.isFinite(val) ? val : NaN;
     };
 
-    const formatNum = (n) => (Number.isFinite(n) ? Number(n.toPrecision(12)).toString() : "Err");
+    const formatNum = (n) => {
+      if (!Number.isFinite(n)) return "Err";
+      if (Math.abs(n) < 1e-12) return "0";
+      return Number(n.toPrecision(12)).toString();
+    };
 
     const applyUnary = (fnName) => {
       const cur = safeEval(expr || calcValEl.textContent || "0");
       if (!Number.isFinite(cur)) {
         calcValEl.textContent = "Err";
+        expr = "";
+        freshEntry = true;
         return;
       }
+      const rad = (cur * Math.PI) / 180;
       let res = NaN;
       if (fnName === "1/x") res = cur === 0 ? NaN : 1 / cur;
       else if (fnName === "x²") res = cur * cur;
       else if (fnName === "√x") res = cur < 0 ? NaN : Math.sqrt(cur);
       else if (fnName === "±") res = -cur;
-      else if (fnName === "sin") res = Math.sin((cur * Math.PI) / 180);
-      else if (fnName === "cos") res = Math.cos((cur * Math.PI) / 180);
-      else if (fnName === "tan") res = Math.tan((cur * Math.PI) / 180);
+      else if (fnName === "sin") res = Math.sin(rad);
+      else if (fnName === "cos") res = Math.cos(rad);
+      else if (fnName === "tan") res = Math.abs(Math.cos(rad)) < 1e-12 ? NaN : Math.tan(rad);
       else if (fnName === "log") res = cur <= 0 ? NaN : Math.log10(cur);
       else if (fnName === "ln") res = cur <= 0 ? NaN : Math.log(cur);
       else if (fnName === "n!") res = factorial(cur);
@@ -698,18 +790,27 @@
       calcExprEl.textContent = `${fnName}(${cur})`;
       calcValEl.textContent = formatted;
       expr = formatted === "Err" ? "" : formatted;
+      freshEntry = true;
     };
 
     const handleCalcKey = (key) => {
+      const isDigitOrConst = /^[0-9.πe(]$/.test(key);
       if (key === "C") {
         expr = "";
+        freshEntry = false;
         calcExprEl.textContent = "";
         calcValEl.textContent = "0";
       } else if (key === "CE") {
         expr = "";
+        freshEntry = false;
         calcValEl.textContent = "0";
       } else if (key === "DEL") {
-        expr = expr.slice(0, -1);
+        if (freshEntry) {
+          expr = "";
+          freshEntry = false;
+        } else {
+          expr = expr.slice(0, -1);
+        }
         calcValEl.textContent = expr || "0";
       } else if (key === "=") {
         if (!expr) return;
@@ -718,19 +819,27 @@
         calcExprEl.textContent = `${expr} =`;
         calcValEl.textContent = formatted;
         if (formatted !== "Err") {
-          history.unshift({ expr, res: formatted });
-          if (history.length > 20) history.pop();
-          renderHistory();
+          if (!history.length || history[0].expr !== expr) {
+            history.unshift({ expr, res: formatted });
+            if (history.length > 20) history.pop();
+            renderHistory();
+          }
           expr = formatted;
         } else {
           expr = "";
         }
+        freshEntry = true;
       } else if (["1/x", "x²", "√x", "±", "sin", "cos", "tan", "log", "ln", "n!"].includes(key)) {
         applyUnary(key);
       } else if (key === "xʸ") {
-        expr += "^";
+        freshEntry = false;
+        expr = (expr || calcValEl.textContent || "0") + "^";
         calcValEl.textContent = expr;
       } else {
+        if (freshEntry && isDigitOrConst) {
+          expr = "";
+        }
+        freshEntry = false;
         expr += key;
         calcValEl.textContent = expr;
       }
@@ -763,6 +872,7 @@
       const entry = history[Number(item.dataset.histIdx)];
       if (entry) {
         expr = entry.res;
+        freshEntry = true;
         calcExprEl.textContent = `${entry.expr} =`;
         calcValEl.textContent = entry.res;
       }
@@ -771,14 +881,22 @@
     memBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const op = btn.dataset.calcMem;
-        const cur = Number(calcValEl.textContent);
+        const cur = safeEval(expr || calcValEl.textContent || "0");
         if (op === "MC") memory = null;
         else if (op === "MR" && memory !== null) {
           expr = String(memory);
+          freshEntry = true;
           calcValEl.textContent = expr;
-        } else if (op === "MS" && Number.isFinite(cur)) memory = cur;
-        else if (op === "M+" && Number.isFinite(cur)) memory = (memory || 0) + cur;
-        else if (op === "M-" && Number.isFinite(cur)) memory = (memory || 0) - cur;
+        } else if (op === "MS" && Number.isFinite(cur)) {
+          memory = cur;
+          freshEntry = true;
+        } else if (op === "M+" && Number.isFinite(cur)) {
+          memory = (memory || 0) + cur;
+          freshEntry = true;
+        } else if (op === "M-" && Number.isFinite(cur)) {
+          memory = (memory || 0) - cur;
+          freshEntry = true;
+        }
         syncMemBtns();
       });
     });
@@ -818,6 +936,7 @@
 
   const catsGrid = document.getElementById("cats-grid");
   const catsViewer = document.getElementById("cats-viewer");
+  const viewerStage = catsViewer?.querySelector(".viewer-stage");
   const viewerImg = document.getElementById("viewer-img");
   const viewerName = document.getElementById("viewer-name");
   const catsWin = document.getElementById("win-cats");
@@ -833,10 +952,20 @@
         `</button>`
     ).join("");
 
+    const applyZoom = () => {
+      if (zoom <= 1) {
+        viewerStage?.classList.remove("is-zoomed");
+        viewerImg.style.width = "";
+      } else {
+        viewerStage?.classList.add("is-zoomed");
+        viewerImg.style.width = `${Math.round(zoom * 100)}%`;
+      }
+    };
+
     const showImage = (idx) => {
       currentIdx = (idx + CAT_IMAGES.length) % CAT_IMAGES.length;
       zoom = 1;
-      viewerImg.style.transform = "scale(1)";
+      applyZoom();
       const file = CAT_IMAGES[currentIdx];
       viewerImg.src = `Assets/Images/Cats/${file}`;
       viewerImg.alt = `Cat photo ${currentIdx + 1}`;
@@ -860,15 +989,15 @@
     document.getElementById("viewer-next")?.addEventListener("click", () => showImage(currentIdx + 1));
     document.getElementById("viewer-zoom-in")?.addEventListener("click", () => {
       zoom = Math.min(2.5, zoom + 0.25);
-      viewerImg.style.transform = `scale(${zoom})`;
+      applyZoom();
     });
     document.getElementById("viewer-zoom-out")?.addEventListener("click", () => {
-      zoom = Math.max(0.5, zoom - 0.25);
-      viewerImg.style.transform = `scale(${zoom})`;
+      zoom = Math.max(1, zoom - 0.25);
+      applyZoom();
     });
     document.getElementById("viewer-zoom-fit")?.addEventListener("click", () => {
       zoom = 1;
-      viewerImg.style.transform = "scale(1)";
+      applyZoom();
     });
 
     document.addEventListener("keydown", (e) => {

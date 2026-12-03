@@ -159,6 +159,19 @@
   display: none;
 }
 
+:root[data-theme="light"] .intro-name,
+:root[data-theme="latte"] .intro-name,
+:root[data-theme="paper"] .intro-name,
+:root[data-theme="light"] .cat-art,
+:root[data-theme="latte"] .cat-art,
+:root[data-theme="paper"] .cat-art {
+  text-shadow: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -1317,7 +1330,7 @@ body.os-mode {
 
 .os-snap-preview {
   position: fixed;
-  z-index: 35;
+  z-index: 850;
   pointer-events: none;
   border: 2px dashed var(--accent);
   background: var(--accent-dim);
@@ -1334,7 +1347,7 @@ body.os-mode {
   position: fixed;
   left: 12px;
   bottom: 56px;
-  z-index: 45;
+  z-index: 950;
   width: min(260px, calc(100vw - 24px));
   background: var(--surface-bar);
   border: 1px solid var(--border);
@@ -1397,7 +1410,7 @@ body.os-mode {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 40;
+  z-index: 900;
   height: 48px;
   padding: 0 12px;
   display: flex;
@@ -1781,12 +1794,21 @@ body.os-mode {
   overflow: auto;
 }
 
+.viewer-stage.is-zoomed {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
 .viewer-stage img {
   max-width: 100%;
   max-height: 50vh;
   border-radius: 4px;
   object-fit: contain;
-  transition: transform 0.15s ease;
+}
+
+.viewer-stage.is-zoomed img {
+  max-width: none;
+  max-height: none;
 }
 
 .viewer-bar {
@@ -1824,6 +1846,32 @@ body.os-mode {
     display: none;
   }
 
+  .os-taskbar {
+    padding: 0 6px;
+    gap: 6px;
+  }
+
+  .taskbar-left {
+    flex: 1;
+    gap: 4px;
+  }
+
+  .os-brand,
+  .taskbar-btn {
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+
+  .taskbar-tray {
+    gap: 4px;
+  }
+
+  .theme-select {
+    max-width: 88px;
+    padding: 3px 4px;
+    font-size: 10.5px;
+  }
+
   .win-resize-handle,
   .win-edge {
     display: none;
@@ -1840,7 +1888,10 @@ body.os-mode {
     border-radius: 8px;
   }
 
-  .terminal-title,
+  .terminal-title {
+    font-size: 11px;
+  }
+
   .os-clock {
     display: none;
   }
@@ -2031,7 +2082,7 @@ body.is-desktop-dragging * {
 /* --- Custom Right-Click Context Menu --- */
 .os-context-menu {
   position: fixed;
-  z-index: 60;
+  z-index: 960;
   min-width: 195px;
   background: var(--surface-bar);
   border: 1px solid var(--border);
@@ -2083,18 +2134,34 @@ body.is-desktop-dragging * {
 /* --- Summoned Desktop Cats --- */
 .summoned-cat {
   position: fixed;
-  z-index: 32;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 8px 10px;
+  padding: 10px 14px 8px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: 0 10px 26px var(--shadow);
   user-select: none;
-  cursor: pointer;
+}
+
+.summoned-cat-close {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.summoned-cat-close:hover {
+  color: var(--accent);
 }
 
 .summoned-cat:hover {
