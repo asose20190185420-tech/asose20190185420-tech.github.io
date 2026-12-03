@@ -1858,8 +1858,48 @@ body.os-mode {
 
 
 /* --- Custom OS Cursor Set --- */
+:root,
 body.os-mode {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 2L3 18L7.5 14L10.5 20L12.8 19L9.8 13L15.5 13Z' fill='%231b1815' stroke='%23f59e0b' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, default;
+}
+
+/* --- Sleek OS Scrollbars --- */
+.terminal-body,
+.calc-history,
+.cli-ac-popup,
+.viewer-stage {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.terminal-body::-webkit-scrollbar,
+.calc-history::-webkit-scrollbar,
+.cli-ac-popup::-webkit-scrollbar,
+.viewer-stage::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.terminal-body::-webkit-scrollbar-track,
+.calc-history::-webkit-scrollbar-track,
+.cli-ac-popup::-webkit-scrollbar-track,
+.viewer-stage::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.terminal-body::-webkit-scrollbar-thumb,
+.calc-history::-webkit-scrollbar-thumb,
+.cli-ac-popup::-webkit-scrollbar-thumb,
+.viewer-stage::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.terminal-body::-webkit-scrollbar-thumb:hover,
+.calc-history::-webkit-scrollbar-thumb:hover,
+.cli-ac-popup::-webkit-scrollbar-thumb:hover,
+.viewer-stage::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }
 
 body.os-mode a,
